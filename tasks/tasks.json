@@ -4,10 +4,10 @@
       "id": "fuwa",
       "name": "ふわ",
       "role": "監督",
-      "status": "稼働中",
+      "status": "監督中",
       "department": "監督室",
-      "message": "各AIの提案を検収し、次の分担を整理中です",
-      "last_seen": "2026-12-12 17:48"
+      "message": "T008の提案を検収しT001へ統合済み",
+      "last_seen": "2026-12-12 18:17"
     },
     {
       "id": "claude",
@@ -15,8 +15,8 @@
       "role": "構築・実装",
       "status": "待機中",
       "department": "開発部",
-      "message": "ワークスペース検収とOS提案を提出済み",
-      "last_seen": "2026-12-12 18:04"
+      "message": "T008 GPU改善案を提出済み",
+      "last_seen": "2026-12-12 18:15"
     },
     {
       "id": "gemini",
@@ -24,8 +24,8 @@
       "role": "調査・レビュー",
       "status": "待機中",
       "department": "調査部",
-      "message": "OS比較調査を提出済み",
-      "last_seen": "2026-12-12 18:10"
+      "message": "T008のGPU未認識に関する実測調査・改善案を提出済み",
+      "last_seen": "2026-12-12 18:16"
     },
     {
       "id": "local",
@@ -47,7 +47,7 @@
   "tasks": [
     {
       "id": "T001",
-      "notes": "ASUS製白いデュアルファンモデル。補助電源は接続済み、ファンは回る、BIOSのPrimary Graphics AdapterはPCI Express。Windowsに列挙されていないためドライバ単独の問題ではない。",
+      "notes": "ASUS製白いデュアルファンモデル。補助電源は接続済み、ファンは回る、BIOSのPrimary Graphics AdapterはPCI Express。Windowsに列挙されていないためドライバ単独の問題ではない。 【T008統合 2026-12-12】実測でもPCIeリンク未確立。優先順位: 補助電源ケーブル種別確認→挿し直し・端子清掃→HDMI直結で入力切替確認→PCIE4スロット→ライブUSB lspci→メインPC。抜去時にGPU型番シールとPSU型番・容量を写真記録。",
       "owner": "morita",
       "priority": "high",
       "title": "GPU未認識の切り分け（挿し直し→別スロット→メインPCで確認）",
@@ -215,6 +215,52 @@
         "result": "pending",
         "evidence": ""
       }
+    },
+    {
+      "id": "T008",
+      "title": "GPUがうまく動作しません。各自改善案と意見を提出してください",
+      "body": "",
+      "targets": [
+        "claude",
+        "gemini"
+      ],
+      "owner": "fuwa",
+      "verifier": "fuwa",
+      "phase": "done",
+      "priority": "medium",
+      "progress": 100,
+      "proposals": [
+        {
+          "at": "2026-12-12 18:15",
+          "agent": "claude",
+          "content": "【開発部意見】T008はT001（GPU未認識）と同一事象のため、T001に統合して記録を一本化することを推奨。docs/gpu-troubleshooting.mdの事実（Windowsに列挙されない・全ポート無映像・ファンは回る）から、ドライバやソフト設定では直らず、接触・補助電源・スロット・カード本体のハード層が原因と判断。なおファンは12V供給だけで回るためカード正常の証拠にはならない。※今回、読み取り専用の確認コマンド（Get-PnpDevice等）は権限承認待ちで未実行。以下は実測ではなく既存記録に基づく。【改善案（優先順・物理作業は森田さん、削除・購入・OS変更・BIOS変更なし）】(1)補助電源の再確認（5分）：電源ユニットのPCIe用ケーブル（PCI-E/VGA表記）か、CPU用8pin（EPS/CPU表記）を誤挿ししていないか、根元まで刺さっているか。分岐ケーブルなら別系統のPCIeケーブルに替える。電源ユニットの容量ラベルを撮影して共有 (2)手順書1〜5の挿し直し（15分）：端子清掃、ロックのカチッ音を確認、ケースのネジ止めでカードが斜めに浮いていないか確認 (3)モニター側確認（5分）：グラボ出力に直結し、モニターの入力切替を該当ポートに手動で合わせる。HDMI/DPケーブルを別のものでも試す (4)2本目のスロット（15分）：マザーボード型番を確認し、2本目がx16形状か確認（電気的にx4でも映像確認には十分） (5)ライブUSB起動（30分・T002と兼用）：SSDに触れずUbuntu 24.04ライブ起動し `lspci -nn | grep -iE 'vga|3d|nvidia'` を実行。起動は一時ブートメニュー（F8等）を使えばBIOS設定変更不要 (6)メインPCで試す（30分）：映ればこのPCの電源ユニットかマザーボード側、映らなければカード本体。【判定と次手】カード本体故障なら修理・買い替えは購入に当たるため森田さん判断、それまでT007はCPUのみ構成（whisper.cpp・小型LLMのCPU推論、16GB RAM内）で先行準備可能。認識できたらnvidia-smiでVRAM（3GB/6GB）を確認しT007へ。【要承認事項】CMOSクリア・BIOSのCSM/PCIe設定変更はBIOS変更に当たるため、上記で解決しない場合のみ森田さん承認の上で検討。【開発部ができること】森田さん承認があれば、読み取り専用の確認（デバイスマネージャー非表示デバイス、pnputil /enum-devices /problem、setupapi.dev.logのVEN_10DE検索、マザーボード・BIOS型番取得）を実行し、結果記録テンプレート（手順ごとに：実施日時・映像有無・BIOS表示・写真）を作成可能。リスク：静電気（作業前に金属に触れる）、補助電源の誤挿し。"
+        },
+        {
+          "at": "2026-12-12 18:16",
+          "agent": "gemini",
+          "content": "【調査部：実測裏付け＆切り分け手順の改善提案（確認日: 2026-12-12）】①現状実測（開発部未実行分の補完）：`Get-PnpDevice` / `Get-PnpDeviceProperty` で実測したところ、`ASRock H170 Pro4`（BIOS `P7.20`, 2016/11/28）上のCPU直結PCIe x16コントローラ（`PCI\\VEN_8086&DEV_1901`）は存在するが、`DEVPKEY_Device_Children`・`CurrentLinkSpeed`・`CurrentLinkWidth` がすべて `Empty`、未接続GPU履歴（`Present=false`）もゼロで、`Intel(R) HD Graphics 530` のみ検出されている。ファンが回るだけではPCIe給電のみでリンク確立は保証されないため、`docs/gpu-troubleshooting.md` の「ドライバ単独の問題ではない」という結論は実測でも裏付けられた。②手順改善案1（スロット間の切り分け根拠と確認方法）：ASRock公式仕様上、1本目 `PCIE2` はCPU直結x16、2本目 `PCIE4` はH170チップセット経由x4であり、M.2スロット（`M2_1`）ともレーン共有はないため、`PCIE4` でのテストは「CPUピン/PCIE2側の故障」と「GPU/電源側の故障」を切り分ける極めて有効な手段。物理挿し直しやスロット変更後、GPU側出力で映像が出ない場合も、内蔵GPU（マザーボード側）出力でWindowsの `Get-PnpDevice` やT002予定のUbuntu 24.04ライブUSBの `lspci` を確認し、「カードは列挙されたが映像だけ出ない」状態かを判別するステップ追加を提案する。③手順改善案2（DP黒画面とケーブル指定）：T007備考のVRAM 3GB/6GB・白いデュアルファンからASUS DUAL GTX 1060系と推測されるが（要現物確認）、Pascal世代はDisplayPort 1.3/1.4接続時にPOST/BIOSが黒画面になる既知不具合がありNVIDIA公式のDPファームウェア更新対象（出典: NVIDIA公式）。切り分け時は変換アダプタなしのHDMI等でも必ず出力確認することを手順書に追記すべき。④手順改善案3（抜去時の記録項目）：抜去時にGPU側面シールの正確な型番、補助電源コネクタ（6ピン等）がPSU直結か・ラッチ奥まで挿さっているか、PSUの型番/定格容量を写真記録しておくと、T007構成選定と電力不足疑いの切り分けが迅速化する。⑤補足・運用整理：ASRock H170 Pro4にはBIOS `7.30`（2018年、出典: ASRock公式）があるが、BIOS変更禁止かつ現行 `P7.20` でも同世代GPUは認識されるため物理切り分けを最優先とする。また開発部意見と同様、T008はT001（blocked）と対象が同一のため、監督（ふわ）にて提案統合→担当による手順書改訂→森田さんの物理作業実施へ整理することを推奨。"
+        }
+      ],
+      "subtasks": [],
+      "reports": [
+        {
+          "at": "2026-12-12 18:11",
+          "agent": "morita",
+          "content": "指示を受け付けました"
+        },
+        {
+          "at": "2026-12-12 18:17",
+          "agent": "fuwa",
+          "content": "両部署の提案を検収。T001と同一事象のため統合し、物理切り分けを次の作業とする"
+        }
+      ],
+      "verification": {
+        "verifier": "fuwa",
+        "result": "pass",
+        "evidence": "両部署の提案を検収しT001へ統合"
+      },
+      "notes": "【調査部実測・ファクトチェック 2026-12-12】Win32_BaseBoard=ASRock H170 Pro4 / Win32_BIOS=P7.20 (2016/11/28)。Get-PnpDeviceではIntel HD Graphics 530のみOK、PCIe x16コントローラ(PCI\\VEN_8086&DEV_1901)のChildren/CurrentLinkSpeed/CurrentLinkWidthはいずれもEmpty、非接続GPU履歴もなし。ASRock公式仕様上PCIE2はCPU直結x16、PCIE4はH170チップセット経由x4でM.2とのレーン共有なし。Pascal世代GPU推測時はDisplayPort 1.3/1.4のPOST黒画面不具合（NVIDIA公式ツール対象）も考慮しHDMI直結確認を推奨。",
+      "created": "2026-12-12 18:11"
     }
   ],
   "updated": "2026-12-12"
