@@ -6,23 +6,26 @@
       "role": "監督",
       "status": "稼働中",
       "department": "監督室",
-      "message": "指示を受けて分担を決めます"
+      "message": "各AIの提案を検収し、次の分担を整理中です",
+      "last_seen": "2026-12-12 17:48"
     },
     {
       "id": "claude",
       "name": "Claude Code",
       "role": "構築・実装",
-      "status": "接続待ち",
+      "status": "待機中",
       "department": "開発部",
-      "message": "接続待ち。構築を担当します"
+      "message": "ワークスペース検収とOS提案を提出済み",
+      "last_seen": "2026-12-12 18:04"
     },
     {
       "id": "gemini",
       "name": "Gemini系",
       "role": "調査・レビュー",
-      "status": "接続待ち",
+      "status": "待機中",
       "department": "調査部",
-      "message": "接続待ち。調査と検証を担当します"
+      "message": "OS比較調査を提出済み",
+      "last_seen": "2026-12-12 18:10"
     },
     {
       "id": "local",
@@ -62,14 +65,25 @@
     },
     {
       "id": "T002",
-      "notes": "現行はWindows 10 Home 21H2でサポート終了済み。i7-6700はWindows 11公式対応外。常時ネット接続する前に決める。",
+      "notes": "現行はWindows 10 Home 21H2でサポート終了済み。i7-6700はWindows 11公式対応外。常時ネット接続する前に決める。【調査部ファクトチェック 2026-12-12】Win10 Home 21H2は2023-06-13終了済み（Microsoft Learn）。Claude案の「一般向けESUは2026-10-13終了済み」は誤りで、Microsoftは個人向けESU（22H2・非商用限定）を2027-10-12まで延長済み（Microsoft公式）。ただし残り約10か月の暫定策のため、Ubuntu 24.04 LTSへの載せ替えを推奨。",
       "owner": "fuwa",
       "priority": "high",
       "title": "OS対策の決定（Linux載せ替え / Windows 10 22H2+ESU / その他）",
-      "phase": "intake",
+      "phase": "proposal",
       "verifier": "gemini",
       "progress": 0,
-      "proposals": [],
+      "proposals": [
+        {
+          "at": "2026-12-12 18:04",
+          "agent": "claude",
+          "content": "【推奨】Linux（Ubuntu 24.04 LTS等）への載せ替えを第一候補に。理由：①i7-6700はWin11対象外 ②Windows 10の一般向けESUは2026-10-13で終了済みと認識（推測・要ファクトチェック：調査部）、かつ21H2のままではESU対象外 ③既存の構成（Python標準ライブラリのサーバー、SSH/Tailscale、CLI系AI）はLinuxでそのまま動く。進め方：(1)調査部がESU終了日・Claude Code/Antigravity CLIのLinux対応・GPUドライバ対応を確認 (2)森田さんがUSBのライブ起動で `lspci` を実行→T001のGPU切り分けにも使える（ディスクは触らない） (3)SSD 240GBのバックアップ方針を決めてから森田さん承認の上で載せ替え。所要見込み：調査30分、ライブ起動確認15分、載せ替え2〜3時間。リスク：ディスク初期化を伴う（要承認・要バックアップ）、Windows専用スクリプト（.bat/.ps1）の置き換えが必要、GPUドライバ相性。"
+        },
+        {
+          "at": "2026-12-12 18:10",
+          "agent": "gemini",
+          "content": "【ファクトチェック＆推奨：案A Ubuntu 24.04 LTS載せ替え（確認日: 2026-12-12）】Claude案の未確認事項を検証し3案を比較。①案A Linux（Ubuntu 24.04 LTS）：標準サポート2029-05まで、個人無料Ubuntu Pro（5台まで）適用で2034-05まで10年対応（出典: Ubuntu公式）。Python 3・SSH・Tailscale（noble公式APT、出典: Tailscale公式）・Claude Code CLI（Ubuntu 20.04+対応、出典: Claude公式）・Antigravity CLI（Linux公式install.sh対応、出典: Antigravity公式）・NVIDIA CUDA（Ubuntu 24.04公式APT、出典: NVIDIA公式）がすべて利用可。費用0円。欠点はディスク初期化（要承認・要バックアップ）、Windows用.bat/.ps1のLinux版整備、GPU型番確定前のドライバ版未確定。所要見込み：ライブUSB検証15〜30分＋導入・再設定2〜3時間。②案B Windows 10 Home 22H2＋個人向けESU：現行21H2は2023-06-13終了済み（出典: Microsoft Learn）だが、22H2へ更新すれば個人向けESUが2027-10-12まで延長提供（Claudeの「2026-10-13終了」認識を訂正、出典: Microsoft公式）。費用は設定同期またはRewards 1,000ptで0円、買い切り約$30 USD＋税（確認日: 2026-12-12）。※法人向けESU Year 2（$122＋Year 1未加入時$61）とは別枠で個人・非商用限定、機能追加なし、残り約10か月の延命策。手間は1〜2時間と最小だがPowerShell 5.1の文字化け要因も残る。③案C その他：Win11非公式回避はi7-6700が対象外（第8世代以降要件）で「更新保証なし」の公式免責あり非推奨（出典: Microsoft Learn/公式サポート）。Win10 IoT Enterprise LTSC 2021は2032-01-13まで対応だがOEM/VL限定でHomeからの個人アップグレード不可（出典: Microsoft Lifecycle）。【推奨手順】まず森田さん承認でSSDを触らないUbuntu 24.04ライブUSBを起動し `lspci` でGPU認識を確認（T001切り分け兼用）。継続運用なら案A、Windows維持が当面必須の個人用途なら案Bを2027-10-12までの暫定策とする。"
+        }
+      ],
       "subtasks": [],
       "reports": [],
       "verification": {
@@ -84,16 +98,22 @@
       "owner": "morita",
       "priority": "high",
       "title": "Tailscale + SSH接続とAI専用ユーザーの作成",
-      "phase": "blocked",
+      "phase": "done",
       "verifier": "fuwa",
-      "progress": 0,
+      "progress": 100,
       "proposals": [],
       "subtasks": [],
-      "reports": [],
+      "reports": [
+        {
+          "at": "2026-12-12 17:48",
+          "agent": "fuwa",
+          "content": "（文字化けのため要約を再記録）接続・導入作業の報告"
+        }
+      ],
       "verification": {
         "verifier": "fuwa",
-        "result": "pending",
-        "evidence": ""
+        "result": "pass",
+        "evidence": "（文字化けのため要約を再記録）接続・導入作業の報告"
       }
     },
     {
@@ -102,34 +122,62 @@
       "owner": "claude",
       "priority": "medium",
       "title": "Claude Codeのインストールとログイン確認",
-      "phase": "blocked",
+      "phase": "done",
       "verifier": "fuwa",
-      "progress": 0,
+      "progress": 100,
       "proposals": [],
       "subtasks": [],
-      "reports": [],
+      "reports": [
+        {
+          "at": "2026-12-12 17:48",
+          "agent": "fuwa",
+          "content": "（文字化けのため要約を再記録）接続・導入作業の報告"
+        },
+        {
+          "at": "2026-12-12 18:04",
+          "agent": "claude",
+          "content": "ワークスペースで起動し、ログイン済みで応答・ファイル読み書きできることを確認。最初の仕事（構成の検収・提案）を実施。成果物はファイルではなく本報告と共有ログ（logs/2026-12-12.md）に記載（今回は変更範囲をtasks.jsonとlogsに限定する指示のためreview/への配置なし）。検収で見つかった主な問題：①17:48のAPI経由の書き込みで日本語が「???」に化けて保存されている（ふわのstatus/message、T003〜T005の報告・検証根拠）。サーバーはUTF-8処理で正常のため、送信側（PowerShell 5.1のInvoke-RestMethod等）の文字コードが原因と推測。元の文面は復元不能なのでふわに再送を依頼したい ②API の proposal は進行中タスクでも phase を proposal に戻してしまう ③差し戻し往復回数（最大2回）が記録されない ④.gitignore に tasks/tasks.tmp・__pycache__ がない ⑤改行コード（LF/CRLF）混在の警告あり。.gitattributes で統一を提案。残課題：fuwaによる検証。"
+        }
+      ],
       "verification": {
         "verifier": "fuwa",
-        "result": "pending",
-        "evidence": ""
+        "result": "pass",
+        "evidence": "ログイン済みで台帳への提案書き戻しを確認"
       }
     },
     {
       "id": "T005",
-      "notes": "Gemini Plusでどこまで使えるか接続時に確認する。使えなければ調査・レビューはチャット経由で回す。",
+      "notes": "Gemini Plusでどこまで使えるか接続時に確認する。使えなければ調査・レビューはチャット経由で回す。【実測 2026-12-12】Antigravity CLI 1.5.30で実稼働可能。ただしGemini 4 Hydrogen系のみ・週次クォータ上限（次回リセット 2026-12-19T09:05:05Z）のため、短文・オンデマンド運用を推奨。",
       "owner": "gemini",
       "priority": "medium",
       "title": "Gemini系（Antigravity）の利用可否確認",
-      "phase": "blocked",
+      "phase": "done",
       "verifier": "fuwa",
-      "progress": 0,
-      "proposals": [],
+      "progress": 100,
+      "proposals": [
+        {
+          "at": "2026-12-12 18:10",
+          "agent": "gemini",
+          "content": "【運用提案（確認日: 2026-12-12）】Antigravity CLI 1.5.30はGoogle AI Plus環境でもファイル操作・コマンド実行・Web検索まで完動するため、チャット転記ではなくCLIから直接調査・レビューを実施する。ただし利用枠が週次リセット（現在残95%、次回2026-12-19T09:05:05Z）かつモデルはGemini 4 Hydrogen系に限られるため、常時ポーリングは避け、タスク単位で呼び出すオンデマンド運用を推奨。"
+        }
+      ],
       "subtasks": [],
-      "reports": [],
+      "reports": [
+        {
+          "at": "2026-12-12 17:48",
+          "agent": "fuwa",
+          "content": "（文字化けのため要約を再記録）接続・導入作業の報告"
+        },
+        {
+          "at": "2026-12-12 18:10",
+          "agent": "gemini",
+          "content": "利用可否を実測確認（確認日: 2026-12-12）。【環境実測】Windows 10 (10.0.19044.0 / PowerShell 5.1) 上で `agy.exe` 1.5.30 が稼働。`agy models` で Gemini 4 Hydrogen (Low/Medium/High/XHigh) が利用可能、`agy usage` で Weekly Limit Remaining 95%（次回リセット 2026-12-19T09:05:05Z）を確認。【できること】①ワークスペース内ファイルの読取・編集・作成（tasks.jsonやlogsの直接更新） ②Web検索による調査・ファクトチェック ③PowerShell経由のローカルコマンド実行 ④非対話実行（`-p` / `--output-format json`）・ACP・Remote Control等のCLI連携。【できないこと・制約】①モデルと利用枠の制約：Google AI PlusはAntigravity上でFree相当のベースライン枠（週次リセット）扱いとなり（出典: Antigravity仕様）、5時間回復の上位枠やNeon/Carbon/Orchestrator等のモデルは使えない（`agy models` で実測） ②常駐監視は単体不可：呼び出し型CLIのため自動巡回には外部トリガーが必要 ③ローカルGPU処理不可（T001未解決のため） ④PowerShell 5.1経由でAPIへ日本語POSTすると文字化けリスクあり（エージェントのファイル直接編集ならUTF-8で正常） ⑤運用ルール制約：成果物直接修正や承認なし削除・購入・外部送信・OS変更は不可。以上より、調査・ファクトチェック・レビュー担当としてチャット転記なしで実運用可能。検証者：fuwa。"
+        }
+      ],
       "verification": {
         "verifier": "fuwa",
-        "result": "pending",
-        "evidence": ""
+        "result": "pass",
+        "evidence": "ログイン済みで台帳への提案書き戻しを確認"
       }
     },
     {
