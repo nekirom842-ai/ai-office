@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIオフィス指示アプリ</title>
+<style>
+  :root{--bg:#0b0e14;--floor:#121826;--panel:#171f30;--line:#2a3752;--text:#e8edf7;--muted:#93a1bb;--accent:#ffd23f;--ok:#3ddc84;--warn:#ffb020;--blue:#6cb8ff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;padding:18px;min-height:100vh}
+  header{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+  .crt{width:86px;height:66px;background:#000;border:3px solid #cfd6e4;border-radius:10px;position:relative;flex:none}
+  .crt::before,.crt::after{content:"";position:absolute;top:18px;width:11px;height:16px;border:3px solid var(--accent);border-radius:50%}
+  .crt::before{left:18px}.crt::after{right:18px}
+  .mouth{position:absolute;left:50%;bottom:12px;width:32px;height:16px;border:3px solid var(--accent);border-top:none;border-left-color:transparent;border-right-color:transparent;border-radius:0 0 32px 32px;transform:translateX(-50%)}
+  h1{font-size:28px;letter-spacing:.08em}
+  .sub{color:var(--muted);font-size:14px}
+  .clock{margin-left:auto;text-align:right}
+  .clock .time{font-size:36px;font-variant-numeric:tabular-nums}
+  .clock .date{color:var(--muted);font-size:14px}
+  .pipeline{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .stage{flex:1;min-width:104px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .stage .n{font-size:12px;color:var(--muted)}
+  .stage .c{font-size:22px;font-variant-numeric:tabular-nums}
+  .stage.active{border-color:var(--accent)}
+  .floor{background:var(--floor);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;
+    background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px}
+  .floor h2,section h2{font-size:15px;color:var(--accent);letter-spacing:.12em;margin-bottom:12px}
+  .depts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+  .dept{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+  .dept .name{font-size:13px;color:var(--muted);letter-spacing:.1em}
+  .dept .who{font-size:19px;margin:3px 0 8px}
+  .bubble{background:#0d1220;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;min-height:52px}
+  .desk{height:10px;border-radius:4px;background:linear-gradient(90deg,#3a4a6b,#54678c);margin-top:12px}
+  .badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);margin-top:9px}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .task{padding:11px 0;border-bottom:1px solid var(--line)}
+  .task:last-child{border-bottom:none}
+  .task .title{font-size:16px;line-height:1.45}
+  .task .meta{color:var(--muted);font-size:13px;margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+  .bar{height:6px;background:#0d1220;border-radius:3px;margin-top:7px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+  .ph-intake{color:var(--muted)} .ph-proposal{color:var(--blue)} .ph-assigned{color:var(--blue)}
+  .ph-in_progress{color:var(--accent)} .ph-verification{color:#c792ff} .ph-done{color:var(--ok)} .ph-blocked{color:var(--warn)}
+  footer{color:var(--muted);font-size:13px;margin-top:12px}
+  .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .tabs button{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-size:15px;cursor:pointer}
+  .tabs button.on{color:#111;background:var(--accent);border-color:var(--accent);font-weight:700}
+  .tabpage{display:none}.tabpage.on{display:block}
+  label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}
+  input[type=text],textarea,select{width:100%;background:#0d1220;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:16px;font-family:inherit}
+  textarea{min-height:120px;resize:vertical}
+  .checks{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
+  .checks label{display:flex;gap:6px;align-items:center;margin:0;color:var(--text);font-size:15px}
+  .submit{margin-top:18px;background:var(--accent);color:#111;border:none;border-radius:12px;padding:14px 26px;font-size:17px;font-weight:700;cursor:pointer}
+  #result{margin-top:12px;color:var(--ok);min-height:22px}
+  code{background:#0d1220;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  .api li{margin:8px 0 8px 20px;line-height:1.6}
+</style>
+</head>
+<body>
+<header>
+  <div class="crt"><div class="mouth"></div></div>
+  <div><h1>AIオフィス</h1><div class="sub">指示 → 提案 → 分担 → 作業・報告 → 検証 → 進捗確認 → 完成</div></div>
+  <div class="clock"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div>
+</header>
+<nav class="tabs">
+  <button data-tab="office" class="on">オフィス</button>
+  <button data-tab="instruct">指示を出す</button>
+  <button data-tab="tasks">業務一覧</button>
+  <button data-tab="api">AI連携API</button>
+</nav>
+<div class="tabpage on" id="page-office">
+<div class="pipeline" id="pipeline"></div>
+<div class="floor"><h2>オフィスフロア</h2><div class="depts" id="depts">読み込み中…</div></div>
+</div>
+<div class="tabpage" id="page-instruct">
+<section><h2>社長室から指示を出す</h2>
+  <p style="color:var(--muted);line-height:1.6">ここで出した指示は業務台帳に登録され、各AIが一斉に閲覧できます。登録と同時に「②提案」フェーズになり、各部署が提案を出してから監督が分担を決めます。</p>
+  <label>指示のタイトル</label><input type="text" id="f-title" placeholder="例：配信録画からショート切り抜き候補を作って">
+  <label>詳しい内容・条件</label><textarea id="f-body" placeholder="目的、期限、やってほしいこと、やってほしくないこと"></textarea>
+  <label>優先度</label><select id="f-priority"><option value="high">高</option><option value="medium" selected>中</option><option value="low">低</option></select>
+  <label>提案してほしい部署</label>
+  <div class="checks">
+    <label><input type="checkbox" class="f-target" value="claude" checked>開発部（Claude）</label>
+    <label><input type="checkbox" class="f-target" value="gemini" checked>調査部（Gemini）</label>
+    <label><input type="checkbox" class="f-target" value="local">GPUラボ</label>
+  </div>
+  <button class="submit" id="f-submit">指示を出してスタート</button>
+  <div id="result"></div>
+</section></div>
+<div class="tabpage" id="page-tasks">
+<section><h2>業務一覧</h2><div id="tasks">読み込み中…</div></section>
+</div>
+<div class="tabpage" id="page-api">
+<section class="api"><h2>AI連携API（各AIが読み書きする窓口）</h2>
+  <ul>
+    <li><code>GET /api/state</code> … 全業務と各部署の状態を一斉閲覧</li>
+    <li><code>POST /api/instructions</code> … 新規指示の登録（この画面のフォーム）</li>
+    <li><code>POST /api/tasks/&lt;id&gt;/proposal</code> … 各AIの提案提出</li>
+    <li><code>POST /api/tasks/&lt;id&gt;/assign</code> … 監督の分担決定</li>
+    <li><code>POST /api/tasks/&lt;id&gt;/report</code> … 過程報告と進捗率</li>
+    <li><code>POST /api/tasks/&lt;id&gt;/verification</code> … 検証結果（pass / fail）</li>
+    <li><code>POST /api/agents/&lt;id&gt;/heartbeat</code> … 各部署の状態・吹き出し更新</li>
+  </ul>
+  <p style="color:var(--muted);line-height:1.6">各AIは定期的に <code>/api/state</code> を確認し、自分宛ての業務があれば提案・作業・報告を書き戻します。ローカル/Tailscale内専用で、インターネットに直接公開しないでください。</p>
+</section></div>
+<footer id="foot"></footer>
+<script>
+const PHASE={intake:"①指示受付",proposal:"②提案",assigned:"③分担決定",in_progress:"④作業・報告",verification:"⑤検証",done:"⑦完成",blocked:"ブロック中"};
+const ORDER=["intake","proposal","assigned","in_progress","verification","done","blocked"];
+function tick(){const d=new Date(),p=n=>String(n).padStart(2,"0");
+  document.getElementById("time").textContent=p(d.getHours())+":"+p(d.getMinutes());
+  document.getElementById("date").textContent=d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+" ("+"日月火水木金土"[d.getDay()]+")";}
+tick();setInterval(tick,10000);
+async function load(){
+  try{
+    let r=await fetch("/api/state",{cache:"no-store"}).catch(()=>null); if(!r||!r.ok) r=await fetch("../tasks/tasks.json",{cache:"no-store"});if(!r.ok)throw new Error(r.status);
+    const data=await r.json();
+    const name=id=>(data.agents.find(a=>a.id===id)||{}).name||id;
+    document.getElementById("pipeline").innerHTML=ORDER.map(ph=>{
+      const c=data.tasks.filter(t=>t.phase===ph).length;
+      return `<div class="stage${c?" active":""}"><div class="n">${PHASE[ph]}</div><div class="c">${c}</div></div>`;}).join("");
+    document.getElementById("depts").innerHTML=data.agents.map(a=>{
+      const mine=data.tasks.filter(t=>t.owner===a.id&&t.phase!=="done").length;
+      return `<div class="dept"><div class="name">${a.department||""}</div><div class="who">${a.name}</div>
+        <div class="bubble">${a.message||a.role}</div><div class="desk"></div>
+        <span class="badge">${a.status}</span> <span class="badge">担当業務 ${mine}件</span></div>`;}).join("");
+    document.getElementById("tasks").innerHTML=data.tasks.map(t=>
+      `<div class="task"><div class="title">${t.id}　${t.title}</div>
+       <div class="meta"><span class="ph-${t.phase}">● ${PHASE[t.phase]||t.phase}</span>
+       <span>担当: ${name(t.owner)}</span><span>検証: ${name(t.verifier)}</span>
+       <span>進捗: ${t.progress||0}%</span><span>提案: ${(t.proposals||[]).length}件</span></div>
+       <div class="bar"><i style="width:${t.progress||0}%"></i></div></div>`).join("");
+    document.getElementById("foot").textContent="タスク更新日: "+data.updated+" ／ 30秒ごとに自動更新";
+  }catch(e){document.getElementById("tasks").textContent="tasks.jsonを読み込めませんでした。scripts/start-dashboard から起動してください。";}
+}
+load();setInterval(load,5000);
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".tabpage").forEach(x=>x.classList.toggle("on",x.id==="page-"+b.dataset.tab));
+});
+document.getElementById("f-submit").onclick=async()=>{
+  const title=document.getElementById("f-title").value.trim();
+  const result=document.getElementById("result");
+  if(!title){result.textContent="タイトルを入力してください。";return;}
+  const payload={title,body:document.getElementById("f-body").value,
+    priority:document.getElementById("f-priority").value,
+    targets:[...document.querySelectorAll(".f-target:checked")].map(x=>x.value)};
+  try{
+    const r=await fetch("/api/instructions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||r.status);
+    result.textContent="指示 "+d.task.id+" を登録しました。各部署へ提案依頼中です。";
+    document.getElementById("f-title").value="";document.getElementById("f-body").value="";
+    load();
+  }catch(e){result.textContent="登録できませんでした。office_server.py から起動しているか確認してください。";}
+};
+</script>
+</body>
+</html>

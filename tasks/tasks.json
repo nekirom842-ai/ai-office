@@ -1,0 +1,173 @@
+{
+  "agents": [
+    {
+      "id": "fuwa",
+      "name": "ふわ",
+      "role": "監督",
+      "status": "稼働中",
+      "department": "監督室",
+      "message": "指示を受けて分担を決めます"
+    },
+    {
+      "id": "claude",
+      "name": "Claude Code",
+      "role": "構築・実装",
+      "status": "接続待ち",
+      "department": "開発部",
+      "message": "接続待ち。構築を担当します"
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini系",
+      "role": "調査・レビュー",
+      "status": "接続待ち",
+      "department": "調査部",
+      "message": "接続待ち。調査と検証を担当します"
+    },
+    {
+      "id": "local",
+      "name": "ローカルモデル",
+      "role": "見張り・分類",
+      "status": "GPU復旧待ち",
+      "department": "GPUラボ",
+      "message": "GPU復旧後に開設します"
+    },
+    {
+      "id": "morita",
+      "name": "森田さん",
+      "role": "最終承認・物理作業",
+      "status": "-",
+      "department": "社長室",
+      "message": "最終承認と物理作業"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "T001",
+      "notes": "ASUS製白いデュアルファンモデル。補助電源は接続済み、ファンは回る、BIOSのPrimary Graphics AdapterはPCI Express。Windowsに列挙されていないためドライバ単独の問題ではない。",
+      "owner": "morita",
+      "priority": "high",
+      "title": "GPU未認識の切り分け（挿し直し→別スロット→メインPCで確認）",
+      "phase": "blocked",
+      "verifier": "fuwa",
+      "progress": 0,
+      "proposals": [],
+      "subtasks": [],
+      "reports": [],
+      "verification": {
+        "verifier": "fuwa",
+        "result": "pending",
+        "evidence": ""
+      }
+    },
+    {
+      "id": "T002",
+      "notes": "現行はWindows 10 Home 21H2でサポート終了済み。i7-6700はWindows 11公式対応外。常時ネット接続する前に決める。",
+      "owner": "fuwa",
+      "priority": "high",
+      "title": "OS対策の決定（Linux載せ替え / Windows 10 22H2+ESU / その他）",
+      "phase": "intake",
+      "verifier": "gemini",
+      "progress": 0,
+      "proposals": [],
+      "subtasks": [],
+      "reports": [],
+      "verification": {
+        "verifier": "gemini",
+        "result": "pending",
+        "evidence": ""
+      }
+    },
+    {
+      "id": "T003",
+      "notes": "T002のOS決定後に実施。ルーターのポート開放はしない。メインアカウントと分離する。",
+      "owner": "morita",
+      "priority": "high",
+      "title": "Tailscale + SSH接続とAI専用ユーザーの作成",
+      "phase": "blocked",
+      "verifier": "fuwa",
+      "progress": 0,
+      "proposals": [],
+      "subtasks": [],
+      "reports": [],
+      "verification": {
+        "verifier": "fuwa",
+        "result": "pending",
+        "evidence": ""
+      }
+    },
+    {
+      "id": "T004",
+      "notes": "Claude Pro契約済み。ログイン操作は森田さん。最初の仕事はこのワークスペースの検収と改善。",
+      "owner": "claude",
+      "priority": "medium",
+      "title": "Claude Codeのインストールとログイン確認",
+      "phase": "blocked",
+      "verifier": "fuwa",
+      "progress": 0,
+      "proposals": [],
+      "subtasks": [],
+      "reports": [],
+      "verification": {
+        "verifier": "fuwa",
+        "result": "pending",
+        "evidence": ""
+      }
+    },
+    {
+      "id": "T005",
+      "notes": "Gemini Plusでどこまで使えるか接続時に確認する。使えなければ調査・レビューはチャット経由で回す。",
+      "owner": "gemini",
+      "priority": "medium",
+      "title": "Gemini系（Antigravity）の利用可否確認",
+      "phase": "blocked",
+      "verifier": "fuwa",
+      "progress": 0,
+      "proposals": [],
+      "subtasks": [],
+      "reports": [],
+      "verification": {
+        "verifier": "fuwa",
+        "result": "pending",
+        "evidence": ""
+      }
+    },
+    {
+      "id": "T006",
+      "notes": "デスクの3枚目か別場所か未決定。状態表示のみなので中古含め最安構成でよい。",
+      "owner": "fuwa",
+      "priority": "medium",
+      "title": "管制室ダッシュボードの常設表示（設置場所とモニター決定）",
+      "phase": "intake",
+      "verifier": "morita",
+      "progress": 0,
+      "proposals": [],
+      "subtasks": [],
+      "reports": [],
+      "verification": {
+        "verifier": "morita",
+        "result": "pending",
+        "evidence": ""
+      }
+    },
+    {
+      "id": "T007",
+      "notes": "T001でGPUが認識されてから着手。VRAM容量（3GB/6GB）で構成が変わる。",
+      "owner": "claude",
+      "priority": "low",
+      "title": "GPU計算環境の構築（CUDA / 画像生成 / 文字起こし / ローカルLLM）",
+      "phase": "blocked",
+      "verifier": "gemini",
+      "progress": 0,
+      "proposals": [],
+      "subtasks": [],
+      "reports": [],
+      "verification": {
+        "verifier": "gemini",
+        "result": "pending",
+        "evidence": ""
+      }
+    }
+  ],
+  "updated": "2026-12-12"
+}
