@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIオフィス指示アプリ</title>
+<style>
+  :root{--bg:#0b0e14;--floor:#121826;--panel:#171f30;--line:#2a3752;--text:#e8edf7;--muted:#93a1bb;--accent:#ffd23f;--ok:#3ddc84;--warn:#ffb020;--blue:#6cb8ff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;padding:18px;min-height:100vh}
+  header{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+  .crt{width:86px;height:66px;background:#000;border:3px solid #cfd6e4;border-radius:10px;position:relative;flex:none}
+  .crt::before,.crt::after{content:"";position:absolute;top:18px;width:11px;height:16px;border:3px solid var(--accent);border-radius:50%}
+  .crt::before{left:18px}.crt::after{right:18px}
+  .mouth{position:absolute;left:50%;bottom:12px;width:32px;height:16px;border:3px solid var(--accent);border-top:none;border-left-color:transparent;border-right-color:transparent;border-radius:0 0 32px 32px;transform:translateX(-50%)}
+  h1{font-size:28px;letter-spacing:.08em}
+  .sub{color:var(--muted);font-size:14px}
+  .clock{margin-left:auto;text-align:right}
+  .clock .time{font-size:36px;font-variant-numeric:tabular-nums}
+  .clock .date{color:var(--muted);font-size:14px}
+  .pipeline{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .stage{flex:1;min-width:104px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .stage .n{font-size:12px;color:var(--muted)}
+  .stage .c{font-size:22px;font-variant-numeric:tabular-nums}
+  .stage.active{border-color:var(--accent)}
+  .floor{background:var(--floor);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;
+    background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px}
+  .floor h2,section h2{font-size:15px;color:var(--accent);letter-spacing:.12em;margin-bottom:12px}
+  .depts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+  .dept{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+  .dept .name{font-size:13px;color:var(--muted);letter-spacing:.1em}
+  .dept .who{font-size:19px;margin:3px 0 8px}
+  .bubble{background:#0d1220;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;min-height:52px}
+  .desk{height:10px;border-radius:4px;background:linear-gradient(90deg,#3a4a6b,#54678c);margin-top:12px}
+  .badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);margin-top:9px}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .task{padding:11px 0;border-bottom:1px solid var(--line)}
+  .task:last-child{border-bottom:none}
+  .task .title{font-size:16px;line-height:1.45}
+  .task .meta{color:var(--muted);font-size:13px;margin-top:4px;display:flex;gap:10px;flex-wrap:wrap}
+  .bar{height:6px;background:#0d1220;border-radius:3px;margin-top:7px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:3px}
+  .ph-intake{color:var(--muted)} .ph-proposal{color:var(--blue)} .ph-assigned{color:var(--blue)}
+  .ph-in_progress{color:var(--accent)} .ph-verification{color:#c792ff} .ph-done{color:var(--ok)} .ph-blocked{color:var(--warn)}
+  footer{color:var(--muted);font-size:13px;margin-top:12px}
+  .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .tabs button{background:var(--panel);color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-size:15px;cursor:pointer}
+  .tabs button.on{color:#111;background:var(--accent);border-color:var(--accent);font-weight:700}
+  .tabpage{display:none}.tabpage.on{display:block}
+  label{display:block;color:var(--muted);font-size:13px;margin:14px 0 6px}
+  input[type=text],textarea,select{width:100%;background:#0d1220;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font-size:16px;font-family:inherit}
+  textarea{min-height:120px;resize:vertical}
+  .checks{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
+  .checks label{display:flex;gap:6px;align-items:center;margin:0;color:var(--text);font-size:15px}
+  .submit{margin-top:18px;background:var(--accent);color:#111;border:none;border-radius:12px;padding:14px 26px;font-size:17px;font-weight:700;cursor:pointer}
+  #result{margin-top:12px;color:var(--ok);min-height:22px}
+  code{background:#0d1220;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+  .api li{margin:8px 0 8px 20px;line-height:1.6}
+  /* Department characters (T010): CSS + inline SVG only, transform/opacity only */
+  .char-scene{width:96px;margin:2px auto 0}
+  .char-scene svg{display:block;width:100%;height:auto}
+  .char-scene [class*="char-"]{transform-box:fill-box}
+  .char-breathe{animation:char-breathe 3.6s ease-in-out infinite;transform-origin:50% 100%}
+  @keyframes char-breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.6px) scale(1.015)}}
+  .char-blink{animation:char-blink 6s ease-in-out infinite;transform-origin:50% 50%}
+  @keyframes char-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+  .dept[data-state="working"] .char-arm-l{animation:char-type .4s ease-in-out infinite}
+  .dept[data-state="working"] .char-arm-r{animation:char-type .4s ease-in-out infinite reverse}
+  @keyframes char-type{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.4px)}}
+  .char-spin-slow{transform-origin:50% 50%}
+  .dept[data-state="working"] .char-spin-slow{animation:char-spin 9s linear infinite}
+  @keyframes char-spin{to{transform:rotate(360deg)}}
+  .dept[data-state="working"] .char-pulse-icon{animation:char-pulse 1.6s ease-in-out infinite;transform-origin:50% 50%}
+  @keyframes char-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.82}}
+  .dept[data-state="working"] .char-fan{animation:char-spin .9s linear infinite;transform-origin:50% 50%}
+  .dept[data-state="working"] .char-magnifier{animation:char-scan 2.2s ease-in-out infinite}
+  @keyframes char-scan{0%,100%{transform:translateX(-2px)}50%{transform:translateX(2.5px)}}
+  .char-q{opacity:0}
+  .dept[data-state="attention"] .char-q{animation:char-q-blink 1.5s ease-in-out infinite}
+  @keyframes char-q-blink{0%,100%{opacity:1}50%{opacity:.15}}
+  .dept[data-state="attention"]{border-color:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+  .char-check{opacity:0;transform-origin:50% 50%}
+  .dept[data-state="done"] .char-check{animation:char-pop .55s cubic-bezier(.2,1.6,.4,1) 1 both}
+  @keyframes char-pop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
+  .char-arm-l,.char-arm-r{transition:transform .35s ease}
+  .dept[data-state="done"] .char-arm-l{transform:rotate(38deg) translateY(-3px);transform-origin:90% 10%}
+  .dept[data-state="done"] .char-arm-r{transform:rotate(-38deg) translateY(-3px);transform-origin:10% 10%}
+  .dept[data-state="stopped"] .char-scene{filter:grayscale(1);opacity:.6}
+  .dept[data-state="stopped"] .char-scene *{animation:none!important}
+  .dept[data-state="idle"] .char-screen{opacity:.82}
+  .prog-line{height:3px;background:#0d1220;border-radius:2px;margin-top:6px;overflow:hidden;visibility:hidden}
+  .dept[data-state="working"] .prog-line{visibility:visible}
+  .prog-line i{display:block;height:100%;background:var(--ok);border-radius:2px;transition:width .5s ease}
+  body.anims-paused .char-scene *{animation-play-state:paused!important}
+  @media (max-width:600px){.char-scene{width:64px}}
+  @media (prefers-reduced-motion:reduce){
+    .char-scene *{animation:none!important;transition:none!important}
+    .dept[data-state="attention"] .char-q{opacity:1}
+    .dept[data-state="done"] .char-check{opacity:1}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="crt"><div class="mouth"></div></div>
+  <div><h1>AIオフィス</h1><div class="sub">指示 → 提案 → 分担 → 作業・報告 → 検証 → 進捗確認 → 完成</div></div>
+  <div class="clock"><div class="time" id="time">--:--</div><div class="date" id="date"></div></div>
+</header>
+<nav class="tabs">
+  <button data-tab="office" class="on">オフィス</button>
+  <button data-tab="instruct">指示を出す</button>
+  <button data-tab="tasks">業務一覧</button>
+  <button data-tab="api">AI連携API</button>
+</nav>
+<div class="tabpage on" id="page-office">
+<div class="pipeline" id="pipeline"></div>
+<div class="floor"><h2>オフィスフロア</h2><div class="depts" id="depts">読み込み中…</div></div>
+</div>
+<div class="tabpage" id="page-instruct">
+<section><h2>社長室から指示を出す</h2>
+  <p style="color:var(--muted);line-height:1.6">ここで出した指示は業務台帳に登録され、各AIが一斉に閲覧できます。登録と同時に「②提案」フェーズになり、各部署が提案を出してから監督が分担を決めます。</p>
+  <label>指示のタイトル</label><input type="text" id="f-title" placeholder="例：配信録画からショート切り抜き候補を作って">
+  <label>詳しい内容・条件</label><textarea id="f-body" placeholder="目的、期限、やってほしいこと、やってほしくないこと"></textarea>
+  <label>優先度</label><select id="f-priority"><option value="high">高</option><option value="medium" selected>中</option><option value="low">低</option></select>
+  <label>提案してほしい部署</label>
+  <div class="checks">
+    <label><input type="checkbox" class="f-target" value="claude" checked>開発部（Claude）</label>
+    <label><input type="checkbox" class="f-target" value="gemini" checked>調査部（Gemini）</label>
+    <label><input type="checkbox" class="f-target" value="local">GPUラボ</label>
+  </div>
+  <button class="submit" id="f-submit">指示を出してスタート</button>
+  <div id="result"></div>
+</section></div>
+<div class="tabpage" id="page-tasks">
+<section><h2>業務一覧</h2><div id="tasks">読み込み中…</div></section>
+</div>
+<div class="tabpage" id="page-api">
+<section class="api"><h2>AI連携API（各AIが読み書きする窓口）</h2>
+  <ul>
+    <li><code>GET /api/state</code> … 全業務と各部署の状態を一斉閲覧</li>
+    <li><code>POST /api/instructions</code> … 新規指示の登録（この画面のフォーム）</li>
+    <li><code>POST /api/tasks/&lt;id&gt;/proposal</code> … 各AIの提案提出</li>
+    <li><code>POST /api/tasks/&lt;id&gt;/assign</code> … 監督の分担決定</li>
+    <li><code>POST /api/tasks/&lt;id&gt;/report</code> … 過程報告と進捗率</li>
+    <li><code>POST /api/tasks/&lt;id&gt;/verification</code> … 検証結果（pass / fail）</li>
+    <li><code>POST /api/agents/&lt;id&gt;/heartbeat</code> … 各部署の状態・吹き出し更新</li>
+  </ul>
+  <p style="color:var(--muted);line-height:1.6">各AIは定期的に <code>/api/state</code> を確認し、自分宛ての業務があれば提案・作業・報告を書き戻します。ローカル/Tailscale内専用で、インターネットに直接公開しないでください。</p>
+</section></div>
+<footer id="foot"></footer>
+<script>
+const PHASE={intake:"①指示受付",proposal:"②提案",assigned:"③分担決定",in_progress:"④作業・報告",verification:"⑤検証",done:"⑦完成",blocked:"ブロック中"};
+const ORDER=["intake","proposal","assigned","in_progress","verification","done","blocked"];
+function tick(){const d=new Date(),p=n=>String(n).padStart(2,"0");
+  document.getElementById("time").textContent=p(d.getHours())+":"+p(d.getMinutes());
+  document.getElementById("date").textContent=d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate()+" ("+"日月火水木金土"[d.getDay()]+")";}
+tick();setInterval(tick,10000);
+// ---- Department characters (T010) ----
+// status文字列（将来は status_code 優先）を5状態に分ける。不明は待機扱い。
+function toState(a){
+  const code=(a.status_code||"").toLowerCase();
+  if(["idle","working","done","attention","stopped"].includes(code))return code;
+  const s=a.status||"";
+  if(/要確認|確認待ち|ブロック/.test(s))return "attention";
+  if(/完了/.test(s))return "done";
+  if(/作業中|監督中|稼働中|提案中|検証中/.test(s))return "working";
+  if(/停止|復旧待ち|接続待ち|^-$/.test(s))return "stopped";
+  return "idle";
+}
+const LOOKS={
+  claude:{shell:"#23232b",edge:"#3a3a46",clothes:"#e8762d",dark:"#c85f1e"},
+  gemini:{shell:"#eef1f6",edge:"#c3cbdb",clothes:"#3f6fd8",dark:"#2f56b4"},
+  local:{shell:"#8b939f",edge:"#6d757f",clothes:"#3d8b57",dark:"#2f7045"},
+  morita:{shell:"#a06a3b",edge:"#7d5127",clothes:"#2e3444",dark:"#222836"},
+};
+function charFigure(id){
+  if(id==="fuwa"){
+    const puffs=[[50,14],[34,20],[66,20],[26,34],[74,34],[28,50],[72,50],[38,60],[62,60],[50,63]]
+      .map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="13" fill="#f6ead2" stroke="#e0cda6" stroke-width="1.4"/>`).join("");
+    return `<g class="char-breathe">${puffs}
+      <circle cx="50" cy="38" r="27" fill="#f9f0dc"/>
+      <ellipse cx="50" cy="39" rx="19" ry="16.5" fill="#fff" stroke="#e8dcc2" stroke-width="1.2"/>
+      <g class="char-blink"><circle cx="43" cy="37" r="2.7" fill="#1c1c22"/><circle cx="57" cy="37" r="2.7" fill="#1c1c22"/></g>
+      <path d="M45.5 44.5 Q50 48.5 54.5 44.5" fill="none" stroke="#1c1c22" stroke-width="1.8" stroke-linecap="round"/>
+      <circle cx="36.5" cy="44" r="3.4" fill="#f6a8c1" opacity=".85"/><circle cx="63.5" cy="44" r="3.4" fill="#f6a8c1" opacity=".85"/>
+      <g class="char-arm-l"><path d="M30 58 Q22 64 24 72" fill="none" stroke="#e8d5ae" stroke-width="7" stroke-linecap="round"/><circle cx="24" cy="73" r="3.6" fill="#f6ead2" stroke="#e0cda6" stroke-width="1.2"/></g>
+      <g class="char-arm-r"><path d="M70 58 Q78 64 76 72" fill="none" stroke="#e8d5ae" stroke-width="7" stroke-linecap="round"/><circle cx="76" cy="73" r="3.6" fill="#f6ead2" stroke="#e0cda6" stroke-width="1.2"/></g>
+      <g transform="translate(70 50) rotate(8)"><rect width="15" height="19" rx="2" fill="#c98d4b"/>
+      <rect x="2" y="2.5" width="11" height="14.5" rx="1" fill="#fff"/><rect x="4.5" y="-2" width="6" height="4.5" rx="1.5" fill="#8a8f9c"/>
+      <path d="M4 8 l2 2 l3.5 -4" fill="none" stroke="#37c978" stroke-width="1.6" stroke-linecap="round"/>
+      <path d="M4 13.5 l2 2 l3.5 -4" fill="none" stroke="#37c978" stroke-width="1.6" stroke-linecap="round"/></g></g>`;
+  }
+  const L=LOOKS[id]||LOOKS.local;
+  let clothes="",face="",prop="";
+  if(id==="claude"){
+    clothes=`<path d="M43 54 Q50 60 57 54 L55 62 Q50 65 45 62 Z" fill="${L.dark}"/>
+      <path d="M46 60 v6 M54 60 v6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="42" y="70" width="16" height="7" rx="2" fill="${L.dark}"/>`;
+    face=`<g class="char-spin-slow" stroke="#e8762d" stroke-width="3.4" stroke-linecap="round">${
+      [0,45,90,135,180,225,270,315].map(d=>`<line x1="50" y1="28" x2="50" y2="18.5" transform="rotate(${d} 50 28)"/>`).join("")}</g>`;
+    prop=`<g transform="translate(76 62)"><path d="M4 -4 q1.5 -3 0 -6 M9 -4 q1.5 -3 0 -6" fill="none" stroke="#b9c4d8" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
+      <rect width="13" height="11" rx="2" fill="#f4f6fa" stroke="#c3cbdb" stroke-width="1.2"/>
+      <path d="M13 2.5 q5 1 0 6" fill="none" stroke="#c3cbdb" stroke-width="1.8"/>
+      <rect width="13" height="3.4" rx="1.6" fill="#6b4226"/></g>`;
+  }else if(id==="gemini"){
+    clothes=`<path d="M43 53 L50 61 L57 53 L57 58 L50 65 L43 58 Z" fill="#fff" opacity=".9"/>`;
+    face=`<defs><linearGradient id="gemini-spark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4f8ff7"/><stop offset="55%" stop-color="#a678f0"/><stop offset="100%" stop-color="#f0564f"/>
+      </linearGradient></defs>
+      <path class="char-pulse-icon" d="M50 16.5 Q52.2 25.8 61.5 28 Q52.2 30.2 50 39.5 Q47.8 30.2 38.5 28 Q47.8 25.8 50 16.5 Z" fill="url(#gemini-spark)"/>`;
+    prop=`<g class="char-magnifier" transform="translate(74 58)"><circle cx="6" cy="6" r="6.5" fill="#bcd6ff" opacity=".45" stroke="#4f8ff7" stroke-width="2.2"/>
+      <path d="M11 11 L17 17" stroke="#8a5a2e" stroke-width="3.4" stroke-linecap="round"/></g>`;
+  }else if(id==="morita"){
+    clothes=`<path d="M42 53 L50 66 L58 53 L62 78 L38 78 Z" fill="#f4f6fa"/>
+      <path d="M42 53 L50 66 L44 78 L36 78 L36 56 Z" fill="${L.clothes}"/>
+      <path d="M58 53 L50 66 L56 78 L64 78 L64 56 Z" fill="${L.clothes}"/>
+      <path d="M50 58 l-2.4 4 L50 74 l2.4 -12 Z" fill="#b03a4b"/>`;
+    face=`<g stroke="#ffd23f" stroke-width="2.2" fill="none" stroke-linecap="round">
+      <g class="char-blink"><ellipse cx="43" cy="25" rx="2.6" ry="3.8"/><ellipse cx="57" cy="25" rx="2.6" ry="3.8"/></g>
+      <path d="M42 33 Q50 39.5 58 33"/></g>`;
+    prop=`<g transform="translate(72 62)"><rect x="1" y="-3" width="15" height="3" rx="1" fill="#fff" stroke="#c3cbdb"/>
+      <path d="M0 2 h18 l-2.5 7 h-13 Z" fill="#54678c"/><path d="M0 2 h18" stroke="#3a4a6b" stroke-width="2"/></g>`;
+  }else{ // local / GPUラボ
+    clothes=`<path d="M50 54 v24" stroke="${L.dark}" stroke-width="2.4"/>
+      <rect x="38" y="62" width="8" height="6" rx="1" fill="${L.dark}"/><rect x="54" y="62" width="8" height="6" rx="1" fill="${L.dark}"/>`;
+    face=`<g stroke="#7ee2a8" stroke-width="1.8" fill="none"><rect x="42" y="20" width="16" height="16" rx="2" fill="#17301f"/>
+      <rect x="46.5" y="24.5" width="7" height="7" rx="1"/>
+      ${[45,50,55].map(x=>`<path d="M${x} 20 v-3.5 M${x} 36 v3.5" stroke-linecap="round"/>`).join("")}
+      ${[24,28,32].map(y=>`<path d="M42 ${y} h-3.5 M58 ${y} h3.5" stroke-linecap="round"/>`).join("")}</g>`;
+    prop=`<g transform="translate(74 56)"><circle cx="8" cy="8" r="8.5" fill="none" stroke="#6d757f" stroke-width="2"/>
+      <g class="char-fan" fill="#9fb3c8">${[0,90,180,270].map(d=>`<path d="M8 8 Q12 3 15.5 5 Q12.5 9 8 8 Z" transform="rotate(${d} 8 8)"/>`).join("")}</g>
+      <circle cx="8" cy="8" r="2" fill="#6d757f"/></g>`;
+  }
+  const grain=id==="morita"?`<path d="M30 16 Q50 12 70 16 M30 42 Q50 46 70 42" fill="none" stroke="#8a5a2e" stroke-width="1.4" opacity=".7"/>`:"";
+  return `<g class="char-breathe">
+    <path d="M32 78 L36 56 Q50 50 64 56 L68 78 Z" fill="${L.clothes}"/>${clothes}
+    <g class="char-arm-l"><path d="M35 60 Q26 66 27 73" fill="none" stroke="${L.dark}" stroke-width="6" stroke-linecap="round"/><circle cx="27" cy="74" r="3.4" fill="#f2c9a4"/></g>
+    <g class="char-arm-r"><path d="M65 60 Q74 66 73 73" fill="none" stroke="${L.dark}" stroke-width="6" stroke-linecap="round"/><circle cx="73" cy="74" r="3.4" fill="#f2c9a4"/></g>
+    <rect x="27" y="8" width="46" height="40" rx="7" fill="${L.shell}" stroke="${L.edge}" stroke-width="2"/>${grain}
+    <rect class="char-screen" x="32.5" y="13.5" width="35" height="29" rx="4" fill="#101014"/>
+    <rect x="44" y="48" width="12" height="5" rx="1.5" fill="${L.edge}"/>${face}${prop}</g>`;
+}
+function charScene(id){
+  const keys=`<g fill="#54678c" opacity=".85">${[0,1,2,3,4].map(i=>`<rect x="${36+i*6}" y="74.5" width="4.6" height="3.2" rx="1"/>`).join("")}</g>`;
+  return `<div class="char-scene" aria-hidden="true"><svg viewBox="0 0 100 88" role="presentation">
+    ${charFigure(id)}<rect x="18" y="79" width="64" height="4" rx="2" fill="#3a4a6b"/>${keys}
+    <text class="char-q" x="80" y="16" font-size="17" font-weight="800" fill="#ffb020">?</text>
+    <g class="char-check"><circle cx="82" cy="12" r="8.5" fill="#37c978"/>
+    <path d="M77.5 12.5 l3 3 l6 -6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </svg></div><div class="prog-line"><i></i></div>`;
+}
+// 差分更新: カードは agent id ごとに1回だけ作り、5秒更新では
+// テキストと data-state だけ書き換える（アニメがリセットされない）。
+const deptCards=new Map();
+function renderDepts(data){
+  const host=document.getElementById("depts");
+  const seen=new Set();
+  for(const a of data.agents){
+    seen.add(a.id);
+    let card=deptCards.get(a.id);
+    if(!card){
+      card=document.createElement("div");card.className="dept";card.dataset.state="idle";
+      card.innerHTML=`<div class="name"></div><div class="who"></div>${charScene(a.id)}
+        <div class="bubble"></div><div class="desk"></div>
+        <span class="badge st"></span> <span class="badge mine"></span>`;
+      deptCards.set(a.id,card);host.appendChild(card);
+    }
+    const mine=data.tasks.filter(t=>t.owner===a.id&&t.phase!=="done");
+    const avg=mine.length?Math.round(mine.reduce((s,t)=>s+(t.progress||0),0)/mine.length):0;
+    const next=toState(a),prev=card.dataset.state;
+    if(next!==prev){
+      card.dataset.state=next;
+      if(next==="done"){ // 完了演出は切り替わった瞬間だけ。約3秒後に待機ポーズへ
+        clearTimeout(card._doneTimer);
+        card._doneTimer=setTimeout(()=>{if(card.dataset.state==="done")card.dataset.state="idle";},3000);
+      }
+    }
+    card.querySelector(".name").textContent=a.department||"";
+    card.querySelector(".who").textContent=a.name||a.id;
+    card.querySelector(".bubble").textContent=a.message||a.role||"";
+    card.querySelector(".st").textContent=a.status||"-";
+    card.querySelector(".mine").textContent="担当業務 "+mine.length+"件";
+    card.querySelector(".prog-line i").style.width=avg+"%";
+  }
+  for(const [id,card] of deptCards)if(!seen.has(id)){card.remove();deptCards.delete(id);}
+  if(host.firstChild&&host.firstChild.nodeType===3)host.firstChild.remove();
+}
+// タブ非表示・オフィスタブ以外ではアニメ停止
+function syncAnimPause(){
+  const officeOn=document.getElementById("page-office").classList.contains("on");
+  document.body.classList.toggle("anims-paused",document.hidden||!officeOn);
+}
+document.addEventListener("visibilitychange",syncAnimPause);
+async function load(){
+  try{
+    let r=await fetch("/api/state",{cache:"no-store"}).catch(()=>null); if(!r||!r.ok) r=await fetch("../tasks/tasks.json",{cache:"no-store"});if(!r.ok)throw new Error(r.status);
+    const data=await r.json();
+    const name=id=>(data.agents.find(a=>a.id===id)||{}).name||id;
+    document.getElementById("pipeline").innerHTML=ORDER.map(ph=>{
+      const c=data.tasks.filter(t=>t.phase===ph).length;
+      return `<div class="stage${c?" active":""}"><div class="n">${PHASE[ph]}</div><div class="c">${c}</div></div>`;}).join("");
+    renderDepts(data);
+    document.getElementById("tasks").innerHTML=data.tasks.map(t=>
+      `<div class="task"><div class="title">${t.id}　${t.title}</div>
+       <div class="meta"><span class="ph-${t.phase}">● ${PHASE[t.phase]||t.phase}</span>
+       <span>担当: ${name(t.owner)}</span><span>検証: ${name(t.verifier)}</span>
+       <span>進捗: ${t.progress||0}%</span><span>提案: ${(t.proposals||[]).length}件</span></div>
+       <div class="bar"><i style="width:${t.progress||0}%"></i></div></div>`).join("");
+    document.getElementById("foot").textContent="タスク更新日: "+data.updated+" ／ 30秒ごとに自動更新";
+  }catch(e){document.getElementById("tasks").textContent="tasks.jsonを読み込めませんでした。scripts/start-dashboard から起動してください。";}
+}
+load();setInterval(load,5000);
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".tabpage").forEach(x=>x.classList.toggle("on",x.id==="page-"+b.dataset.tab));syncAnimPause();
+});
+document.getElementById("f-submit").onclick=async()=>{
+  const title=document.getElementById("f-title").value.trim();
+  const result=document.getElementById("result");
+  if(!title){result.textContent="タイトルを入力してください。";return;}
+  const payload={title,body:document.getElementById("f-body").value,
+    priority:document.getElementById("f-priority").value,
+    targets:[...document.querySelectorAll(".f-target:checked")].map(x=>x.value)};
+  try{
+    const r=await fetch("/api/instructions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||r.status);
+    result.textContent="指示 "+d.task.id+" を登録しました。各部署へ提案依頼中です。";
+    document.getElementById("f-title").value="";document.getElementById("f-body").value="";
+    load();
+  }catch(e){result.textContent="登録できませんでした。office_server.py から起動しているか確認してください。";}
+};
+</script>
+</body>
+</html>

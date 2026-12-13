@@ -1,0 +1,6 @@
+# 秘密情報・個人データは履歴に入れない
+.env
+*.key
+*.pem
+secrets/
+private/
