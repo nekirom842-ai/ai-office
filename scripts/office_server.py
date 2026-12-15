@@ -10,7 +10,9 @@ API:
   POST /api/tasks/<id>/assign            {owner, verifier, subtasks[]}
   POST /api/tasks/<id>/report            {agent, progress, content}
   POST /api/tasks/<id>/verification      {agent, result(pass|fail), evidence}
-  POST /api/agents/<id>/heartbeat        {status, message}
+  POST /api/agents/<id>/heartbeat        {status, message, status_code?(idle|working|done|attention|stopped)}
+  GET  /api/library                      書庫：報告書(.md)の一覧（T032。work/・review/・done/ を走査、読み取りのみ）
+  GET  /api/library/doc?path=<相対パス>   書庫：報告書1件の本文（一覧に出るファイルのみ）
 注意: ローカル/Tailscale内での利用を想定。インターネットに直接公開しないこと。
 """
 import json
@@ -20,6 +22,7 @@ import threading
 from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 TASKS = ROOT / "tasks" / "tasks.json"
@@ -50,6 +53,48 @@ def log(text):
         f.write(f"- {now()[11:]} {text}\n")
 
 
+# T032 書庫: 報告書の置き場（フォルダ走査。読み取り専用）。prompt-*（AIへの指示文）は除外
+LIB_GLOBS = ["work/*.md", "work/*/*.md", "review/**/*.md", "done/**/*.md"]
+LIB_MAX = 2_000_000  # 1件あたりの最大バイト数（巨大ファイル対策）
+
+
+def library_files():
+    seen = {}
+    for pat in LIB_GLOBS:
+        for p in ROOT.glob(pat):
+            if not p.is_file() or p.name.startswith("prompt-"):
+                continue
+            rel = p.relative_to(ROOT).as_posix()
+            seen[rel] = p
+    return seen
+
+
+def library_index():
+    items = []
+    for rel, p in library_files().items():
+        title = p.stem
+        try:
+            with p.open(encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    if line.startswith("# "):
+                        title = line[2:].strip()
+                        break
+        except OSError:
+            continue
+        m = re.match(r"t(\d{3})", p.name, re.I)
+        st = p.stat()
+        items.append({
+            "path": rel,
+            "title": title,
+            "task": f"T{m.group(1)}" if m else "",
+            "folder": rel.split("/")[0],
+            "updated": datetime.fromtimestamp(st.st_mtime).strftime("%Y-%m-%d %H:%M"),
+            "size": st.st_size,
+        })
+    items.sort(key=lambda x: (x["task"], x["path"]), reverse=True)
+    return items
+
+
 def find_task(data, tid):
     for t in data["tasks"]:
         if t["id"] == tid:
@@ -76,6 +121,21 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path == "/api/state":
             with LOCK:
                 self.send_json(load())
+            return
+        if self.path == "/api/library":
+            self.send_json({"items": library_index()})
+            return
+        if self.path.startswith("/api/library/doc"):
+            q = parse_qs(urlparse(self.path).query)
+            rel = (q.get("path") or [""])[0]
+            p = library_files().get(rel)  # 一覧に載っているファイル以外は返さない（パス外アクセス防止）
+            if not p:
+                self.send_json({"error": "not found"}, 404)
+                return
+            if p.stat().st_size > LIB_MAX:
+                self.send_json({"error": "too large"}, 413)
+                return
+            self.send_json({"path": rel, "text": p.read_text(encoding="utf-8", errors="replace")})
             return
         if self.path == "/":
             self.path = "/dashboard/"
@@ -171,6 +231,13 @@ class Handler(SimpleHTTPRequestHandler):
                     if a["id"] == m.group(1):
                         if payload.get("status"):
                             a["status"] = payload["status"]
+                        # T011: アニメ用の状態コード（任意・後方互換）。空文字で解除
+                        if "status_code" in payload:
+                            sc = payload.get("status_code") or ""
+                            if sc in ("idle", "working", "done", "attention", "stopped"):
+                                a["status_code"] = sc
+                            elif sc == "":
+                                a.pop("status_code", None)
                         if payload.get("message"):
                             a["message"] = payload["message"]
                         a["last_seen"] = now()
