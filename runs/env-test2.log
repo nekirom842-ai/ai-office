@@ -1,0 +1,7 @@
+﻿agy.exe : Error: Please sign in to view account usage. Launch the CLI without arguments to sign in.
+発生場所 C:\Users\hazam\ai-workspace\work\env-test2.ps1:2 文字:1
++ & C:\Users\hazam\AppData\Local\agy\bin\agy.exe usage 2>&1 | Out-File  ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Error: Please s...nts to sign in.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

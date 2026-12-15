@@ -1,0 +1,12 @@
+﻿2026-12-14 18:20:47  plan: blender-5.2.5-windows-x64.zip (~405 MB zip, ~1.2 GB extracted) -> tools\blender\  free=157.1 GB
+2026-12-14 18:20:47  plan only. nothing downloaded.
+2026-12-14 18:23:36  plan: blender-5.2.5-windows-x64.zip (~405 MB zip, ~1.2 GB extracted) -> tools\blender\  free=157.1 GB
+2026-12-14 18:23:36  plan only. nothing downloaded.
+2026-12-14 18:23:41  plan: blender-5.2.5-windows-x64.zip (~405 MB zip, ~1.2 GB extracted) -> tools\blender\  free=157.1 GB
+2026-12-14 18:23:49  downloaded 386.9 MB in 8 s
+2026-12-14 18:23:51  sha256 OK (pinned + official)
+2026-12-14 18:24:18  extracted to tools\blender (blender-5.2.5-windows-x64, 27 s)
+2026-12-14 18:24:19  version: Blender 5.2.5 LTS
+2026-12-14 18:24:19  version: 	build date: 2026-11-24
+2026-12-14 18:24:19  version: 	build time: 01:34:44
+2026-12-14 18:24:19  done. zip kept in tools\_dl\ (move to archive\ if not needed).

@@ -1,0 +1,236 @@
+﻿2026-12-13 02:49:30  free space on drive: 181.3 GB (min required 20 GB)
+2026-12-13 02:49:30  plan: pip ruff+pytest+faster-whisper ~0.15GB / jq ~1MB / ffmpeg ~0.1GB(zip)+0.2GB(extracted)
+2026-12-13 02:49:30  plan only. nothing downloaded.
+2026-12-13 02:49:37  free space on drive: 181.3 GB (min required 20 GB)
+2026-12-13 02:49:37  plan: pip ruff+pytest+faster-whisper ~0.15GB / jq ~1MB / ffmpeg ~0.1GB(zip)+0.2GB(extracted)
+2026-12-13 02:49:37  plan: Ollama ~1GB + model qwen2.5:7b ~4.7GB (Q4_K_M). Est. time at 50Mbps: ~20 min
+2026-12-13 02:49:37  pip: installing ruff pytest faster-whisper (--user)
+Collecting ruff
+  Downloading ruff-0.17.7-py3-none-win_amd64.whl.metadata (21 kB)
+Collecting pytest
+  Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting faster-whisper
+  Downloading faster_whisper-1.2.1-py3-none-any.whl.metadata (16 kB)
+Collecting colorama>=0.4 (from pytest)
+  Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+Collecting iniconfig>=2 (from pytest)
+  Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest)
+  Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest)
+  Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest)
+  Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting ctranslate2<5,>=4.0 (from faster-whisper)
+  Downloading ctranslate2-4.9.3-cp312-cp312-win_amd64.whl.metadata (11 kB)
+Collecting huggingface-hub>=0.21 (from faster-whisper)
+  Downloading huggingface_hub-2.7.0-py3-none-any.whl.metadata (16 kB)
+Collecting tokenizers<1,>=0.13 (from faster-whisper)
+  Downloading tokenizers-0.23.3-cp310-abi3-win_amd64.whl.metadata (10 kB)
+Collecting onnxruntime<2,>=1.14 (from faster-whisper)
+  Downloading onnxruntime-1.32.0-cp312-cp312-win_amd64.whl.metadata (6.1 kB)
+Collecting av>=11 (from faster-whisper)
+  Downloading av-19.1.0-cp312-abi3-win_amd64.whl.metadata (5.5 kB)
+Collecting tqdm (from faster-whisper)
+  Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Collecting numpy (from ctranslate2<5,>=4.0->faster-whisper)
+  Downloading numpy-2.5.5-cp312-cp312-win_amd64.whl.metadata (6.6 kB)
+Collecting pyyaml<7,>=5.3 (from ctranslate2<5,>=4.0->faster-whisper)
+  Downloading pyyaml-6.0.4-cp312-cp312-win_amd64.whl.metadata (2.4 kB)
+Collecting click<9.0.0,>=8.4.2 (from huggingface-hub>=0.21->faster-whisper)
+  Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting filelock>=3.10.0 (from huggingface-hub>=0.21->faster-whisper)
+  Downloading filelock-4.5.2-py3-none-any.whl.metadata (2.3 kB)
+Collecting fsspec>=2023.5.0 (from huggingface-hub>=0.21->faster-whisper)
+  Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+Collecting hf-xet<2.0.0,>=1.8.0 (from huggingface-hub>=0.21->faster-whisper)
+  Downloading hf_xet-1.8.2-cp38-abi3-win_amd64.whl.metadata (4.9 kB)
+Collecting httpx2<3,>=2.0.0 (from huggingface-hub>=0.21->faster-whisper)
+  Downloading httpx2-2.18.1-py3-none-any.whl.metadata (9.7 kB)
+Collecting typing-extensions>=4.1.0 (from huggingface-hub>=0.21->faster-whisper)
+  Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting flatbuffers (from onnxruntime<2,>=1.14->faster-whisper)
+  Downloading flatbuffers-26.12.11-py3-none-any.whl.metadata (937 bytes)
+Collecting protobuf>=4.25.8 (from onnxruntime<2,>=1.14->faster-whisper)
+  Downloading protobuf-7.37.0-cp310-abi3-win_amd64.whl.metadata (587 bytes)
+Collecting anyio>=4.10 (from httpx2<3,>=2.0.0->huggingface-hub>=0.21->faster-whisper)
+  Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting httpcore2==2.18.1 (from httpx2<3,>=2.0.0->huggingface-hub>=0.21->faster-whisper)
+  Downloading httpcore2-2.18.1-py3-none-any.whl.metadata (31 kB)
+Collecting idna>=3.18 (from httpx2<3,>=2.0.0->huggingface-hub>=0.21->faster-whisper)
+  Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+Collecting truststore>=0.10 (from httpx2<3,>=2.0.0->huggingface-hub>=0.21->faster-whisper)
+  Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+Collecting h11>=0.16 (from httpcore2==2.18.1->httpx2<3,>=2.0.0->huggingface-hub>=0.21->faster-whisper)
+  Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Downloading ruff-0.17.7-py3-none-win_amd64.whl (10.5 MB)
+   ---------------------------------------- 10.5/10.5 MB 59.5 MB/s eta 0:00:00
+Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Downloading faster_whisper-1.2.1-py3-none-any.whl (1.1 MB)
+   ---------------------------------------- 1.1/1.1 MB 57.1 MB/s eta 0:00:00
+Downloading av-19.1.0-cp312-abi3-win_amd64.whl (30.1 MB)
+   ---------------------------------------- 30.1/30.1 MB 54.5 MB/s eta 0:00:00
+Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+Downloading ctranslate2-4.9.3-cp312-cp312-win_amd64.whl (23.1 MB)
+   ---------------------------------------- 23.1/23.1 MB 48.7 MB/s eta 0:00:00
+Downloading huggingface_hub-2.7.0-py3-none-any.whl (869 kB)
+   --------------------------------------- 870.0/870.0 kB 19.6 MB/s eta 0:00:00
+Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Downloading onnxruntime-1.32.0-cp312-cp312-win_amd64.whl (16.7 MB)
+   ---------------------------------------- 16.7/16.7 MB 47.9 MB/s eta 0:00:00
+Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+   ---------------------------------------- 1.3/1.3 MB 61.8 MB/s eta 0:00:00
+Downloading tokenizers-0.23.3-cp310-abi3-win_amd64.whl (2.9 MB)
+   ---------------------------------------- 2.9/2.9 MB 41.4 MB/s eta 0:00:00
+Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Downloading filelock-4.5.2-py3-none-any.whl (249 kB)
+Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+Downloading hf_xet-1.8.2-cp38-abi3-win_amd64.whl (4.1 MB)
+   ---------------------------------------- 4.1/4.1 MB 62.7 MB/s eta 0:00:00
+Downloading httpx2-2.18.1-py3-none-any.whl (99 kB)
+Downloading httpcore2-2.18.1-py3-none-any.whl (87 kB)
+Downloading numpy-2.5.5-cp312-cp312-win_amd64.whl (12.6 MB)
+   ---------------------------------------- 12.6/12.6 MB 41.5 MB/s eta 0:00:00
+Downloading protobuf-7.37.0-cp310-abi3-win_amd64.whl (473 kB)
+Downloading pyyaml-6.0.4-cp312-cp312-win_amd64.whl (154 kB)
+Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading flatbuffers-26.12.11-py3-none-any.whl (30 kB)
+Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Downloading idna-3.22-py3-none-any.whl (70 kB)
+Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Installing collected packages: flatbuffers, typing-extensions, truststore, ruff, pyyaml, pygments, protobuf, pluggy, packaging, numpy, iniconfig, idna, hf-xet, h11, fsspec, filelock, colorama, click, av, tqdm, pytest, onnxruntime, httpcore2, ctranslate2, anyio, httpx2, huggingface-hub, tokenizers, faster-whisper
+2026-12-13 02:50:25  free space on drive: 181 GB (min required 20 GB)
+2026-12-13 02:50:25  plan: pip ruff+pytest+faster-whisper ~0.15GB / jq ~1MB / ffmpeg ~0.1GB(zip)+0.2GB(extracted)
+2026-12-13 02:50:25  plan: Ollama ~1GB + model qwen2.5:7b ~4.7GB (Q4_K_M). Est. time at 50Mbps: ~20 min
+2026-12-13 02:50:25  pip: installing ruff pytest faster-whisper (--user)
+Requirement already satisfied: ruff in c:\users\hazam\appdata\roaming\python\python312\site-packages (0.17.7)
+Collecting pytest
+  Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting faster-whisper
+  Using cached faster_whisper-1.2.1-py3-none-any.whl.metadata (16 kB)
+Collecting colorama>=0.4 (from pytest)
+  Using cached colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+Collecting iniconfig>=2 (from pytest)
+  Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest)
+  Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest)
+  Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Requirement already satisfied: pygments>=2.15 in c:\users\hazam\appdata\roaming\python\python312\site-packages (from pytest) (2.21.0)
+Collecting ctranslate2<5,>=4.0 (from faster-whisper)
+  Using cached ctranslate2-4.9.3-cp312-cp312-win_amd64.whl.metadata (11 kB)
+Collecting huggingface-hub>=0.21 (from faster-whisper)
+  Using cached huggingface_hub-2.7.0-py3-none-any.whl.metadata (16 kB)
+Collecting tokenizers<1,>=0.13 (from faster-whisper)
+  Using cached tokenizers-0.23.3-cp310-abi3-win_amd64.whl.metadata (10 kB)
+Collecting onnxruntime<2,>=1.14 (from faster-whisper)
+  Using cached onnxruntime-1.32.0-cp312-cp312-win_amd64.whl.metadata (6.1 kB)
+Collecting av>=11 (from faster-whisper)
+  Using cached av-19.1.0-cp312-abi3-win_amd64.whl.metadata (5.5 kB)
+Collecting tqdm (from faster-whisper)
+  Using cached tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Collecting numpy (from ctranslate2<5,>=4.0->faster-whisper)
+  Using cached numpy-2.5.5-cp312-cp312-win_amd64.whl.metadata (6.6 kB)
+Requirement already satisfied: pyyaml<7,>=5.3 in c:\users\hazam\appdata\roaming\python\python312\site-packages (from ctranslate2<5,>=4.0->faster-whisper) (6.0.4)
+Collecting click<9.0.0,>=8.4.2 (from huggingface-hub>=0.21->faster-whisper)
+  Using cached click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+Collecting filelock>=3.10.0 (from huggingface-hub>=0.21->faster-whisper)
+  Using cached filelock-4.5.2-py3-none-any.whl.metadata (2.3 kB)
+Collecting fsspec>=2023.5.0 (from huggingface-hub>=0.21->faster-whisper)
+  Using cached fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+Collecting hf-xet<2.0.0,>=1.8.0 (from huggingface-hub>=0.21->faster-whisper)
+  Using cached hf_xet-1.8.2-cp38-abi3-win_amd64.whl.metadata (4.9 kB)
+Collecting httpx2<3,>=2.0.0 (from huggingface-hub>=0.21->faster-whisper)
+  Using cached httpx2-2.18.1-py3-none-any.whl.metadata (9.7 kB)
+Requirement already satisfied: typing-extensions>=4.1.0 in c:\users\hazam\appdata\roaming\python\python312\site-packages (from huggingface-hub>=0.21->faster-whisper) (4.16.0)
+Requirement already satisfied: flatbuffers in c:\users\hazam\appdata\roaming\python\python312\site-packages (from onnxruntime<2,>=1.14->faster-whisper) (26.12.11)
+Collecting protobuf>=4.25.8 (from onnxruntime<2,>=1.14->faster-whisper)
+  Using cached protobuf-7.37.0-cp310-abi3-win_amd64.whl.metadata (587 bytes)
+Collecting anyio>=4.10 (from httpx2<3,>=2.0.0->huggingface-hub>=0.21->faster-whisper)
+  Using cached anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Collecting httpcore2==2.18.1 (from httpx2<3,>=2.0.0->huggingface-hub>=0.21->faster-whisper)
+  Using cached httpcore2-2.18.1-py3-none-any.whl.metadata (31 kB)
+Collecting idna>=3.18 (from httpx2<3,>=2.0.0->huggingface-hub>=0.21->faster-whisper)
+  Using cached idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+Requirement already satisfied: truststore>=0.10 in c:\users\hazam\appdata\roaming\python\python312\site-packages (from httpx2<3,>=2.0.0->huggingface-hub>=0.21->faster-whisper) (0.10.5)
+Collecting h11>=0.16 (from httpcore2==2.18.1->httpx2<3,>=2.0.0->huggingface-hub>=0.21->faster-whisper)
+  Using cached h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+Using cached faster_whisper-1.2.1-py3-none-any.whl (1.1 MB)
+Using cached av-19.1.0-cp312-abi3-win_amd64.whl (30.1 MB)
+Using cached colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+Using cached ctranslate2-4.9.3-cp312-cp312-win_amd64.whl (23.1 MB)
+Using cached huggingface_hub-2.7.0-py3-none-any.whl (869 kB)
+Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Using cached onnxruntime-1.32.0-cp312-cp312-win_amd64.whl (16.7 MB)
+Using cached packaging-26.4-py3-none-any.whl (140 kB)
+Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+Using cached tokenizers-0.23.3-cp310-abi3-win_amd64.whl (2.9 MB)
+Using cached tqdm-4.70.1-py3-none-any.whl (80 kB)
+Using cached click-8.5.1-py3-none-any.whl (126 kB)
+Using cached filelock-4.5.2-py3-none-any.whl (249 kB)
+Using cached fsspec-2026.9.0-py3-none-any.whl (221 kB)
+Using cached hf_xet-1.8.2-cp38-abi3-win_amd64.whl (4.1 MB)
+Using cached httpx2-2.18.1-py3-none-any.whl (99 kB)
+Using cached httpcore2-2.18.1-py3-none-any.whl (87 kB)
+Using cached numpy-2.5.5-cp312-cp312-win_amd64.whl (12.6 MB)
+Using cached protobuf-7.37.0-cp310-abi3-win_amd64.whl (473 kB)
+Using cached anyio-4.16.0-py3-none-any.whl (134 kB)
+Using cached idna-3.22-py3-none-any.whl (70 kB)
+Using cached h11-0.16.0-py3-none-any.whl (37 kB)
+Installing collected packages: protobuf, pluggy, packaging, numpy, iniconfig, idna, hf-xet, h11, fsspec, filelock, colorama, click, av, tqdm, pytest, onnxruntime, httpcore2, ctranslate2, anyio, httpx2, huggingface-hub, tokenizers, faster-whisper
+python.exe :   WARNING: The scripts f2py.exe and numpy-config.exe are installed in 'C:\Users\hazam\AppData\Roaming\Pyth
+on\Python312\Scripts' which is not on PATH.
+発生場所 C:\Users\hazam\ai-workspace\scripts\setup-free-tools.ps1:60 文字:1
++ & python -m pip install --user --disable-pip-version-check ruff pytes ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (  WARNING: The ...is not on PATH.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+  WARNING: The script idna.exe is installed in 'C:\Users\hazam\AppData\Roaming\Python\Python312\Scripts' which is not o
+n PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+  WARNING: The script pyav.exe is installed in 'C:\Users\hazam\AppData\Roaming\Python\Python312\Scripts' which is not o
+n PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+  WARNING: The script tqdm.exe is installed in 'C:\Users\hazam\AppData\Roaming\Python\Python312\Scripts' which is not o
+n PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+  WARNING: The scripts py.test.exe and pytest.exe are installed in 'C:\Users\hazam\AppData\Roaming\Python\Python312\Scr
+ipts' which is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+  WARNING: The script onnxruntime_test.exe is installed in 'C:\Users\hazam\AppData\Roaming\Python\Python312\Scripts' wh
+ich is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+  WARNING: The scripts ct2-eole-converter.exe, ct2-fairseq-converter.exe, ct2-marian-converter.exe, ct2-openai-gpt2-con
+verter.exe, ct2-opennmt-py-converter.exe, ct2-opennmt-tf-converter.exe, ct2-opus-mt-converter.exe and ct2-transformers-
+converter.exe are installed in 'C:\Users\hazam\AppData\Roaming\Python\Python312\Scripts' which is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+  WARNING: The script httpx2.exe is installed in 'C:\Users\hazam\AppData\Roaming\Python\Python312\Scripts' which is not
+ on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+  WARNING: The scripts hf.exe and tiny-agents.exe are installed in 'C:\Users\hazam\AppData\Roaming\Python\Python312\Scr
+ipts' which is not on PATH.
+  Consider adding this directory to PATH or, if you prefer to suppress this warning, use --no-warn-script-location.
+Successfully installed anyio-4.16.0 av-19.1.0 click-8.5.1 colorama-0.4.6 ctranslate2-4.9.3 faster-whisper-1.2.1 filelock-4.5.2 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.2 httpcore2-2.18.1 httpx2-2.18.1 huggingface-hub-2.7.0 idna-3.22 iniconfig-2.3.1 numpy-2.5.5 onnxruntime-1.32.0 packaging-26.4 pluggy-1.7.0 protobuf-7.37.0 pytest-9.2.0 tokenizers-0.23.3 tqdm-4.70.1
+2026-12-13 02:50:54  pip exit=0 (29 s)
+2026-12-13 02:50:54  downloaded jq-windows-amd64.exe (0.9 MB, 0 s)
+2026-12-13 02:50:54  downloaded jq-sha256sum.txt (0 MB, 0 s)
+2026-12-13 02:50:55  jq: installed tools\jq\jq.exe (sha256 OK)
+2026-12-13 03:01:40  downloaded ffmpeg-release-essentials.zip (113.9 MB, 646 s)
+2026-12-13 03:01:40  downloaded ffmpeg.sha256 (0 MB, 0 s)
+2026-12-13 03:01:44  ffmpeg: installed tools\ffmpeg (ffmpeg-9.1-essentials_build, sha256 OK)
+2026-12-13 03:02:15  downloaded OllamaSetup.exe (1950.1 MB, 30 s)
+2026-12-13 03:02:51  Ollama installer signature: Valid / CN=Ollama Inc., O=Ollama Inc., L=Toronto, S=Ontario, C=CA, SERIALNUMBER=2713355, OID.2.5.4.15=Private Organization, OID.1.3.6.1.4.1.311.60.2.1.2=Ontario, OID.1.3.6.1.4.1.311.60.2.1.3=CA
+2026-12-13 03:04:34  Ollama installed (103 s)
+time=2026-12-13T03:04:34.938+09:00 level=INFO source=app.go:285 msg="starting ui server" port=51127
+time=2026-12-13T03:04:34.946+09:00 level=INFO source=.:0 msg="Failed to start: Unable to init instance: Unspecified err
+or"
+Error: timed out waiting for server to start
+2026-12-13 03:04:39  ollama pull qwen2.5:7b exit=1 (5 s)
+2026-12-13 03:04:39  done. next: powershell -NoProfile -ExecutionPolicy Bypass -File scripts\bench-t021.ps1
