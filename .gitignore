@@ -4,3 +4,52 @@
 *.pem
 secrets/
 private/
+# T021: Webhook URLは秘密扱い。ツール本体・バックアップ・計測サンプルは履歴に入れない
+config/webhook-url.txt
+tools/
+backups/
+work/claude/t021-bench/*.mp4
+work/claude/t021-bench/*.wav
+tasks/tasks.json.lock
+# T025: 動画本体・文字起こし・書き出しは履歴に入れない（README だけ残す）
+inbox-video/*
+!inbox-video/README.txt
+work/video/
+
+# GitHubバックアップ（2026-12-16）：認証・動画・大きいバイナリ・再生成できるものは入れない
+.env.*
+*.secret
+credentials*.json
+.claude/settings.local.json
+runs/*login*.log
+# 動画・音声
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+*.wav
+*.mp3
+*.m4a
+# 3D・大きいバイナリ・圧縮ファイル
+*.blend
+*.blend1
+*.fbx
+*.vrm
+*.zip
+*.7z
+*.unitypackage
+# 動画の中間フレーム（連番画像、再生成可）
+**/frames/
+work/claude/t044/rms.txt
+# 外部から入れたスキル（skills-lock.json で再取得可）・依存物・キャッシュ
+work/t043-remotion/.agents/
+work/t043-remotion/.claude/skills/
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.playwright-mcp/
+# 一時バックアップ
+*.bak
+*.bak-*

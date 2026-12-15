@@ -7,3 +7,8 @@
 - 削除・購入・外部送信・公開・OS変更・BIOS変更は森田さんの承認必須
 - 各AIの利用枠を浪費しないよう、提案は短く、指摘と修正の往復は最大2回まで
 - タスクボードと共有ログを正とし、画面のオフィス表示と一致させる
+- 指示は `scripts/templates/instruction-template.md` で出す（【前提】欄：実行モード・導入可否・動作確認可否・Web閲覧可否・独立性）。非対話起動は `scripts/templates/run-agent-template.ps1` を元に作る
+- 許可リスト入りスクリプトが変わったら `git diff -- scripts .claude` で中身を確認してから `python -I scripts\verify-allowlist.py --update`（AIによる承認回避の防止）
+- 月1回、台帳の `usage` 欄（消費時間・利用枠）を見て、高コストな業務の型を見直す
+- 検証は作った本人以外に頼む（`instructions/reviewer.md`）。未テスト提出は差し戻し手順（`docs/office-workflow.md`）で回す
+- 報告書・提案書（森田さんへの報告を含む）は結論を最初に、短い箇条書き中心。専門用語は噛み砕き、長い表・注記は避け、根拠・出典は末尾に短く。各AIの報告がこの形でなければ差し戻す（`AGENTS.md`「報告書・提案書の書き方」）
