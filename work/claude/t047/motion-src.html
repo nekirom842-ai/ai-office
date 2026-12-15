@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>T047 ねきロボ コントローラー取り出し→ゲーム中</title>
+<style>
+  html,body{margin:0;height:100%;background:#f4f4f2;overflow:hidden;cursor:pointer}
+  /* 正面絵(A)と同じ 1206x1608 の座標系。ウィンドウに合わせて拡大縮小 */
+  #stage{position:absolute;left:50%;top:50%;width:1206px;height:1608px;transform-origin:0 0}
+  #cam,#A,#B,#rig,.layer,#pclip{position:absolute;left:0;top:0;width:1206px;height:1608px}
+  .part,.bp{position:absolute;display:block}
+  #bwrap,#pB{position:absolute;left:0;top:0;width:1206px;height:1608px;transform-origin:0 0}
+  #pmove{position:absolute;left:0;top:0;width:1206px;height:1608px}
+  #scr{position:absolute;overflow:hidden;opacity:0;background:#000}
+  #scr canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+  #scr:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 4px);
+    box-shadow:inset 0 0 40px rgba(0,0,0,.7)}
+  #glow{position:absolute;border-radius:50%;opacity:0;mix-blend-mode:screen;background:radial-gradient(circle,rgba(255,240,160,.95),rgba(255,200,60,0) 70%)}
+  #hint{position:fixed;right:10px;bottom:8px;font:12px sans-serif;color:#999}
+</style>
+</head>
+<body>
+<div id="stage"><div id="cam">
+  <!-- A: 正面絵（T046パーツ） -->
+  <div id="A"><div id="rig">
+    <div class="layer" id="armL"><img class="part" src="__armL__" style="left:__armL_x__px;top:__armL_y__px"></div>
+    <div class="layer" id="armR"><img class="part" src="__armR__" style="left:__armR_x__px;top:__armR_y__px"></div>
+    <div class="layer" id="torso"><img class="part" src="__torso__" style="left:__torso_x__px;top:__torso_y__px"></div>
+    <div class="layer" id="head"><img class="part" src="__head__" style="left:__head_x__px;top:__head_y__px"></div>
+  </div></div>
+  <!-- B: コントローラー持ち絵（Aの座標へ位置合わせ） -->
+  <div id="B" style="opacity:0"><div id="bwrap">
+    <img class="bp" id="Bimg" src="__B__" style="left:__B_x__px;top:__B_y__px">
+    <img class="bp" id="fL" src="__fL__" style="left:__fL_x__px;top:__fL_y__px">
+    <img class="bp" id="fR" src="__fR__" style="left:__fR_x__px;top:__fR_y__px">
+    <div id="glow"></div>
+    <div id="scr"><canvas id="cv" width="168" height="143"></canvas></div>
+  </div></div>
+  <!-- P: ポケットから出てくるコントローラー＋手（B絵の切り抜き） -->
+  <div id="pclip"><div id="pmove"><div id="pB"><img class="bp" id="Pimg" src="__P__" style="left:__P_x__px;top:__P_y__px"></div></div></div>
+</div></div>
+<div id="hint">クリックで最初から</div>
+<script>
+const M=__META__;
+// B→A 座標合わせ（モニター正面の左端・上端・幅で合わせた値。体はBの方が斜め向き）
+const BT={tx:59.3,ty:41.1,s:0.99};
+const POCKET={x:425,y:1105};          // Aのポケット（向かって左）
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2, ease=x=>x*x*(3-2*x), cl=x=>Math.max(0,Math.min(1,x)), seg=(t,a,b)=>cl((t-a)/(b-a));
+function fit(){const s=Math.min(innerWidth/1206,innerHeight/1608)*0.98;$('stage').style.transform=`scale(${s}) translate(-50%,-50%)`;}
+addEventListener('resize',fit);fit();
+// 初期配置
+for(const id of ['bwrap','pB'])$(id).style.transform=`translate(${BT.tx}px,${BT.ty}px) scale(${BT.s})`;
+const S=M.BS;Object.assign($('scr').style,{left:S.x+'px',top:S.y+'px',width:S.w+'px',height:S.h+'px',borderRadius:S.r+'px'});
+$('Bimg').style.webkitMaskImage=$('Bimg').style.maskImage=`linear-gradient(to bottom,#000 ${(M.Bh-150)/M.Bh*100}%,transparent 100%)`;
+// Pの中心（A座標）
+const Pc={x:(M.P.x+M.P.w/2)*BT.s+BT.tx,y:(M.P.y+M.P.h/2)*BT.s+BT.ty};
+const cv=$('cv'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+const YEL='#ffd21f';
+
+function noise(seed){const im=g.createImageData(168,143),d=im.data;let s=seed*9301+49297;
+  for(let i=0;i<d.length;i+=4){s=(s*1103515245+12345)&0x7fffffff;const v=(s>>16)&255;const line=((i/4/168)|0)%3===0?0.6:1;
+    d[i]=d[i+1]=d[i+2]=v*line;d[i+3]=255;}g.putImageData(im,0,0);}
+function txt(s,x,y,size,col){g.font=`bold ${size}px "Courier New",monospace`;g.fillStyle=col;g.textAlign='center';g.fillText(s,x,y);}
+function boot(bt){ // bt: 起動画面に入ってからの秒
+  g.fillStyle='#000';g.fillRect(0,0,168,143);
+  const L1='POWER MON',L2='- SYSTEM BOOT';
+  const n=Math.floor(bt*14);
+  txt(L1.slice(0,n),84,58,22,YEL);
+  txt(L2.slice(0,Math.max(0,n-L1.length)),84,80,13,YEL);
+  if(bt>1.3){const p=cl((bt-1.3)/0.75);g.strokeStyle=YEL;g.lineWidth=1;g.strokeRect(34.5,98.5,100,8);g.fillStyle=YEL;g.fillRect(36,100,Math.round(97*p),5);}
+  if(bt<1.3&&(bt*4|0)%2===0){g.fillStyle=YEL;g.fillRect(118,92,6,2);}
+}
+// ドット絵ゲーム（オリジナル）: 小さなテレビ頭キャラが走ってコインを取る
+const SPR=['..BBBBBBBB..','.BkkkkkkkkB.','.BkYkkkkYkB.','.BkkkkkkkkB.','.BkYkkkkYkB.','.BkkYYYYkkB.','.BBBBBBBBBB.','...B....B...','..BB....BB..'];
+const SC={B:'#d8cdb0',k:'#1d2730',Y:YEL};
+function spr(x,y){SPR.forEach((r,j)=>{for(let i=0;i<r.length;i++){const c=r[i];if(c!=='.'){g.fillStyle=SC[c];g.fillRect(x+i,y+j,1,1);}}});}
+function jumpY(gt){const p=(gt%1.2)/0.6;return p<1?Math.sin(Math.PI*p)*28:0;}
+function game(gt){
+  g.fillStyle='#10163a';g.fillRect(0,0,168,143);
+  for(let i=0;i<14;i++){const sx=((i*53-gt*6)%168+168)%168,sy=(i*37)%70+18;g.fillStyle=(i+((gt*3)|0))%3?'#5a6aa8':'#fff';g.fillRect(sx|0,sy,1,1);}
+  const scroll=gt*34;
+  // 遠景の山
+  g.fillStyle='#22306a';for(let x=0;x<168;x++){const wx=x+scroll*0.4;const h=18+10*Math.abs(Math.sin(wx/23));g.fillRect(x,118-h,1,h);}
+  // 地面ブロック
+  for(let x=-8;x<176;x+=8){const wx=Math.floor((x+scroll)/8)*8;const sx=wx-scroll;
+    g.fillStyle='#b5651d';g.fillRect(sx|0,118,8,25);g.fillStyle='#e0a050';g.fillRect(sx|0,118,7,1);g.fillRect(sx|0,126,8,1);g.fillStyle='#7a3f10';g.fillRect((sx|0)+7,118,1,25);}
+  // コイン
+  for(let k=Math.floor(scroll/40)-1;k<Math.floor(scroll/40)+6;k++){const sx=k*40-scroll+20;if(sx<-4||sx>170)continue;
+    if(Math.abs(sx-46)<6&&jumpY(gt)>10)continue; // 取ったコインは消える
+    const bob=Math.round(Math.sin(gt*6+k)*1.5);const w=1+Math.round(Math.abs(Math.cos(gt*5+k))*2);
+    g.fillStyle=YEL;g.fillRect(Math.round(sx-w/2),88+bob,w*2,6);}
+  // 敵（赤いスライム）
+  for(let k=Math.floor(scroll/96)-1;k<Math.floor(scroll/96)+3;k++){const sx=k*96-scroll+130;if(sx<-10||sx>170)continue;
+    const sq=(gt*8|0)%2;g.fillStyle='#e0443a';g.fillRect(sx|0,111+sq,10,7-sq);g.fillRect((sx|0)+2,109+sq,6,2);g.fillStyle='#fff';g.fillRect((sx|0)+2,112+sq,2,2);g.fillRect((sx|0)+6,112+sq,2,2);}
+  // 自機
+  const jy=jumpY(gt);const run=(gt*10|0)%2;spr(40,109-Math.round(jy)-(jy?0:run));
+  // スコア
+  g.font='bold 9px "Courier New",monospace';g.textAlign='left';g.fillStyle='#fff';
+  g.fillText('SCORE '+String(1200+Math.floor(gt*3.4)*50).padStart(6,'0'),5,11);g.textAlign='right';g.fillText('P-MON',163,11);
+}
+
+function render(t){
+  // ---- A（正面絵）
+  const breath=-2*(1-Math.cos(TAU*t/5));
+  $('rig').style.transform=`translateY(${breath}px)`;
+  // 首: 最初の1秒で軽くかしげ、手をポケットへ入れる間はポケット側を見る
+  let a=-2.2*Math.sin(Math.PI*seg(t,0,1.0)) - 3.5*ease(seg(t,1.0,1.8))*(1-ease(seg(t,3.0,3.8)));
+  const hb=-1*(1-Math.cos(TAU*(t-0.3)/5))+3*ease(seg(t,1.0,1.8))*(1-ease(seg(t,3.0,3.8)));
+  $('head').style.transformOrigin='605px 544px';$('head').style.transform=`translateY(${hb}px) rotate(${a}deg)`;
+  // 向かって左の腕: 内側へ振り上げながらポケット（胴体の裏）へ
+  const r1=ease(seg(t,1.0,1.55)), r2=ease(seg(t,1.45,2.05));
+  const armL=$('armL');armL.style.transformOrigin='268px 1178px';
+  armL.style.transform=`translate(${95*r2}px,${-40*r1-300*r2}px) rotate(${-16*r1+6*r2}deg)`;
+  armL.style.opacity=t<2.05?1:0;
+  // ポケットのふくらみ（手が入った瞬間に胴体がわずかに沈む）
+  const bump=Math.sin(Math.PI*seg(t,1.9,2.5));
+  // クロスフェード中は正面絵の体をB絵の体の位置（右寄り・斜め向き）へ寄せて、二重に見えるのを減らす
+  const mm=ease(seg(t,3.6,4.7));
+  $('torso').style.transformOrigin='600px 1100px';$('torso').style.transform=`translate(${70*mm}px,${bump*3}px) rotate(${-0.4*bump}deg)`;
+  $('armR').style.transform=`translateX(${70*mm}px)`;
+  // ---- P（コントローラー＋手）がポケットから現れる→持ち上がる→構え位置へ
+  const e1=ease(seg(t,2.2,3.1)), e2=ease(seg(t,3.1,4.2));
+  const sx0=POCKET.x,sy0=POCKET.y+70, upx=POCKET.x-40, upy=POCKET.y-95;
+  let cx=sx0+(upx-sx0)*e1, cy=sy0+(upy-sy0)*e1, sc=0.55+0.25*e1, rot=-25*(1-e1)+8*e1;
+  cx+= (Pc.x-cx)*e2; cy+=(Pc.y-cy)*e2; sc+=(1-sc)*e2; rot*=1-e2;
+  $('pmove').style.transformOrigin=`${Pc.x}px ${Pc.y}px`;
+  $('pmove').style.transform=`translate(${cx-Pc.x}px,${cy-Pc.y}px) scale(${sc}) rotate(${rot}deg)`;
+  $('pclip').style.opacity=(t>=2.2&&t<4.7)?1:0;
+  $('pclip').style.clipPath=t<3.0?`polygon(0 0,1206px 0,1206px ${POCKET.y+12}px,0 ${POCKET.y+12}px)`:'none';
+  // ---- クロスフェード A→B とカメラ寄り
+  const xf=ease(seg(t,3.9,4.7));
+  $('A').style.opacity=1-xf;$('B').style.opacity=xf;
+  const z=1+0.16*ease(seg(t,3.6,5.0));
+  $('cam').style.transformOrigin='600px 640px';$('cam').style.transform=`scale(${z})`;
+  // ---- B: 呼吸／ゲーム中は体が軽く揺れる
+  const gt=t-8.3, playing=gt>=0;
+  let bx=0,by=breath*0.8,br=0;
+  if(playing){br=0.7*Math.sin(TAU*gt/2.4);by+=2.5*Math.sin(TAU*gt/0.6)*0.5;bx=2*Math.sin(TAU*gt/2.4);}
+  $('B').style.transformOrigin='600px 1250px';$('B').style.transform=`translate(${bx}px,${by}px) rotate(${br}deg)`;
+  // 指: 右手（十字キー側）はジャンプ時に押す／左手親指はスティックを小刻みに
+  const pR=playing&&(gt%1.2)<0.14, pL=playing?Math.sin(TAU*gt/0.5):0;
+  $('fR').style.transform=pR?'translate(1px,3px)':'none';
+  $('fL').style.transform=playing?`translate(${(pL*1.5).toFixed(2)}px,${(Math.abs(pL)*1.5).toFixed(2)}px)`:'none';
+  // ボタンが光る（右手で押した瞬間）
+  Object.assign($('glow').style,{left:'190px',top:'1078px',width:'80px',height:'34px',opacity:pR?0.8:0});
+  // ---- 画面: 5.3〜5.9 砂嵐 → 5.9〜8.0 起動画面 → 8.0〜 ゲーム
+  const scr=$('scr');
+  if(t<5.3){scr.style.opacity=0;}
+  else if(t<5.9){const fl=t<5.45?((t*20|0)%2?0.5:1):1;scr.style.opacity=fl;noise((t*60)|0);}
+  else if(t<8.0){scr.style.opacity=1;boot(t-5.9);}
+  else if(t<8.3){scr.style.opacity=1;if(t<8.12)noise((t*60)|0);else{g.fillStyle='#fff';g.fillRect(0,0,168,143);}}
+  else{scr.style.opacity=1;game(gt);}
+}
+const q=new URLSearchParams(location.search).get('t');
+if(q!==null){render(parseFloat(q));}
+else{let t0=performance.now();addEventListener('click',()=>{t0=performance.now();});
+  (function loop(now){render((now-t0)/1000);requestAnimationFrame(loop);})(t0);}
+</script>
+</body>
+</html>

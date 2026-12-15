@@ -1,0 +1,11 @@
+bones: 52 (humanoid incl. 30 finger bones + 2 toes; all mapped as VRM 1.0 humanBones)
+bones without any weight: none
+PC: triangles 27582, vrm 2.39 MB, gltf vertices 26260, materials 2
+    textures: base 2048, metal/rough 1024, face atlas 1024x512 -> ~29 MB uncompressed
+Quest: triangles 7326 (limit 7500), small pieces removed 20, vrm 1.89 MB, gltf vertices 9274, materials 1, meshes 1
+    screen: 8 layers x 30 tris (boundary 10), expressions = shape keys
+    textures: base 2048x1024, metal/rough 1024x512, emission 1024x512 -> ~16 MB uncompressed
+fbx: pc 1.48 MB, quest 0.99 MB
+author: ねきろむ
+PC expressions (VRM custom, screen texture offset): NORMAL=(0.00,0.0), BAD=(0.25,0.0), OK=(0.50,0.0), FEVER=(0.75,0.0), FUMBLE=(0.00,0.5), POISON=(0.25,0.5), DAMAGE=(0.50,0.5), BATTLE=(0.75,0.5)
+blender: 5.2.5 LTS

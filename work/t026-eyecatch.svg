@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12203A"/>
+      <stop offset="1" stop-color="#245070"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#FFFFFF" stroke-opacity="0.06"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#grid)"/>
+  <rect width="1280" height="10" fill="#FFC45C"/>
+  <g font-family="Meiryo, 'Yu Gothic', sans-serif" font-weight="bold">
+    <rect x="80" y="90" width="200" height="56" rx="8" fill="#FFC45C"/>
+    <text x="180" y="129" font-size="30" fill="#1E2837" text-anchor="middle">実測つき</text>
+    <text x="72" y="250" font-size="76" fill="#FFFFFF">余りPCを</text>
+    <text x="72" y="345" font-size="76" fill="#FFFFFF">AIオフィスにした話</text>
+    <text x="80" y="445" font-size="34" font-weight="normal" fill="#C8E1F0">i7-6700・16GB・外付けGPUなし</text>
+    <text x="80" y="497" font-size="34" font-weight="normal" fill="#C8E1F0">内蔵QSVで1080p書き出しを計測</text>
+    <rect x="80" y="570" width="120" height="6" fill="#FFC45C"/>
+    <text x="80" y="628" font-size="30" fill="#FFFFFF">ねきログ</text>
+    <!-- 3人のAI（監督・開発部・調査部） -->
+    <g>
+      <circle cx="770" cy="390" r="30" fill="#FFC45C"/><rect x="734" y="428" width="72" height="80" rx="14" fill="#FFC45C"/>
+      <circle cx="870" cy="390" r="30" fill="#6EBEFF"/><rect x="834" y="428" width="72" height="80" rx="14" fill="#6EBEFF"/>
+      <circle cx="970" cy="390" r="30" fill="#96E6A0"/><rect x="934" y="428" width="72" height="80" rx="14" fill="#96E6A0"/>
+      <g fill="#1E2837"><circle cx="760" cy="386" r="5"/><circle cx="780" cy="386" r="5"/><circle cx="860" cy="386" r="5"/><circle cx="880" cy="386" r="5"/><circle cx="960" cy="386" r="5"/><circle cx="980" cy="386" r="5"/></g>
+      <g font-size="24" fill="#FFFFFF" text-anchor="middle"><text x="770" y="545">監督</text><text x="870" y="545">開発部</text><text x="970" y="545">調査部</text></g>
+      <rect x="715" y="560" width="310" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.5"/>
+    </g>
+    <!-- 余りPC（タワー） -->
+    <rect x="1060" y="250" width="160" height="330" rx="10" fill="#E6ECF2"/>
+    <rect x="1080" y="280" width="120" height="18" rx="3" fill="#1E2837"/>
+    <rect x="1080" y="310" width="120" height="18" rx="3" fill="#1E2837"/>
+    <g fill="#B4BEC8"><rect x="1080" y="420" width="120" height="4"/><rect x="1080" y="440" width="120" height="4"/><rect x="1080" y="460" width="120" height="4"/></g>
+    <circle cx="1140" cy="540" r="10" fill="#5ADC8C"/>
+    <rect x="1025" y="440" width="35" height="4" fill="#FFFFFF" fill-opacity="0.6"/>
+  </g>
+</svg>

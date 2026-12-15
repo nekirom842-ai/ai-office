@@ -1,0 +1,2 @@
+手順書・素材を提出（work\t035-claude.md）。プラグインなしのタグ方式で、タブ=ねきログ/AI/YouTube/X/サイト紹介（共作なし）、筆者バッジは追加CSS（work\claude\t035\custom.css）。変更前の記録と戻し方、お知らせ文（notice.html）、改築記事原稿（article.txt、下書き保存まで）を用意。サイト紹介タブは記事公開時に追加。WordPress操作・外部送信は未実施。deliverables\T028は無く work\t023-claude.md を参照。
+目安箱：[指示]参照パスは実在のものを指定してほしい。[効率化]テーマ名が分かればCSSを一発で効かせられる。

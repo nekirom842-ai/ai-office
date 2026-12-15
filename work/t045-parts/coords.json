@@ -1,0 +1,14 @@
+{
+  "source": "work/crt-character-front-reference.png (1056x736)",
+  "unit": "px, x/y = top-left in source image",
+  "tool": "ffmpeg crop + colorkey(0x000000, similarity 0.03) for transparent background",
+  "parts": {
+    "monitor.png":   {"x": 414, "y": 10,  "w": 232, "h": 196, "note": "casing incl. neck bar; original filled face still inside, covered by screen layer"},
+    "screen_face.svg": {"x": 439, "y": 38, "w": 181, "h": 136, "note": "redrawn screen: black + thin yellow outline eyes + smile arc (monitor-local x25 y28)"},
+    "torso.png":     {"x": 440, "y": 206, "w": 180, "h": 234},
+    "arm_left.png":  {"x": 378, "y": 220, "w": 72,  "h": 280, "note": "viewer-left arm incl. hand"},
+    "arm_right.png": {"x": 606, "y": 220, "w": 72,  "h": 280, "note": "viewer-right arm incl. hand"},
+    "legs.png":      {"x": 410, "y": 428, "w": 240, "h": 308, "note": "also contains lower part of both hands (rect overlap)"}
+  },
+  "pivots": {"head_tilt": "monitor-local (116,192) = neck base", "chest": "source (530,440)"}
+}

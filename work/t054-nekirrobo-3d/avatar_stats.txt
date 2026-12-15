@@ -1,0 +1,11 @@
+object: NekiRobo
+triangles total: 2086  (budget 7500)
+  head (no face geometry): 436
+  body (neck, jersey, mech arms/hands, sneakers): 1648
+  screen plate: 2
+vertices: 1194
+materials: 2 (NekiRobo_Mat, NekiRobo_Face)
+face atlas: face_atlas.png 1024x512, 4x2 cells, screen plate 343 x 263 mm
+expressions: 0=normal, 1=bad, 2=ok, 3=fever, 4=fumble, 5=poison, 6=damage, 7=battle
+size W x D x H (m): 1.795 x 0.528 x 1.695
+blender: 5.2.5 LTS

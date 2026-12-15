@@ -1,0 +1,6 @@
+object: NekiRobo_Head
+triangles: 564
+vertices: 378
+materials: 1
+size W x D x H (m): 0.420 x 0.434 x 0.395
+blender: 5.2.5 LTS

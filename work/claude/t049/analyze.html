@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><body><script>
+const F = {
+  idle: '/work/76EDB517-5B96-4BEF-A5D4-29536979203C-photo-57BC4DF0-5EF5-412F-890F-F2D8D7F23FB7.jpg',
+  pocket: '/work/A1673FE7-7E19-4E9E-BE28-022CA6135168-photo-DFD97C35-64C5-40BF-87C3-B947F336551B.jpg',
+  hold: '/work/1F03FC75-001E-4D8C-A491-0FF5AFC989E5-photo-D564DEBD-90AE-4202-9162-C4EAD7690469.jpg',
+};
+function load(src){return new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=src;});}
+function px(img){const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const x=c.getContext('2d');x.drawImage(img,0,0);return x.getImageData(0,0,c.width,c.height);}
+window.D = {};
+window.ready = (async()=>{
+  for (const k in F){ const im=await load(F[k]); D[k]={img:im, d:px(im)}; }
+  return true;
+})();
+function gray(d,x,y){const i=(y*d.width+x)*4;return (d.data[i]+d.data[i+1]+d.data[i+2])/3;}
+window.shift = (k, y0,y1,x0,x1,r=8)=>{
+  const a=D.idle.d,b=D[k].d;let best=null;
+  for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){let s=0,n=0;
+    for(let y=y0;y<y1;y+=2)for(let x=x0;x<x1;x+=2){s+=Math.abs(gray(a,x,y)-gray(b,x+dx,y+dy));n++;}
+    s/=n; if(!best||s<best[0])best=[s,dx,dy];}
+  return best;
+};
+window.info = (k)=>{const d=D[k].d;let x0=1e9,y0=1e9,x1=0,y1=0,sx0=1e9,sy0=1e9,sx1=0,sy1=0,cnt=0;
+  for(let y=0;y<d.height;y++)for(let x=0;x<d.width;x++){const i=(y*d.width+x)*4;const g=(d.data[i]+d.data[i+1]+d.data[i+2])/3;
+    if(g<235){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+    if(y<600&&Math.max(d.data[i],d.data[i+1],d.data[i+2])<30){cnt++;sx0=Math.min(sx0,x);sx1=Math.max(sx1,x);sy0=Math.min(sy0,y);sy1=Math.max(sy1,y);}}
+  return {w:d.width,h:d.height,body:[x0,y0,x1,y1],dark:[sx0,sy0,sx1,sy1,cnt]};};
+</script></body>

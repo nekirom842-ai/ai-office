@@ -1,0 +1,92 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>build</title></head>
+<body style="margin:0;background:transparent">
+<div id="out"></div>
+<script>
+// T046 パーツ分解ビルダー（Playwright内で実行。元画像 1206x1608）
+const SRC='/work/0A468713-757B-468E-894C-6DC9FFD5B06D-photo-27897354-7BEE-4A94-AA54-BAA7AEF22F3A.jpg';
+const JERSEY=[28,28,30];          // 黒ジャージ色（補完用）
+const NECK=[46,46,48];            // 首まわりの暗色（補完用）
+const HEAD_CUT=544;               // モニター下端（実測 y541 ＋輪郭）
+const CUFF_CUT=1190;              // 袖口の下端（これより下が前腕＋手）
+const ARM_TOP=1150;               // 腕パーツ上端（袖の中に隠れる部分）
+const ARM_L={x0:185,x1:346};      // 左腕（画面の左）の範囲
+const ARM_R={x0:859,x1:1015};     // 右腕（画面の右）の範囲
+const PIV={head:[605,544],armL:[268,1178],armR:[932,1180]};
+
+function load(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src;});}
+
+(async()=>{
+  const im=await load(SRC);const W=im.width,H=im.height;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);
+  const id=g.getImageData(0,0,W,H),d=id.data;
+  // 1) 白背景: 外周から白っぽい画素を塗りつぶし探索（内部の白線・金属は残る）
+  const bg=new Uint8Array(W*H);
+  const isW=i=>{const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];const mn=Math.min(r,gg,b),mx=Math.max(r,gg,b);return mn>=228&&mx-mn<22;};
+  const st=[];for(let x=0;x<W;x++){st.push(x,(H-1)*W+x);}for(let y=0;y<H;y++){st.push(y*W,y*W+W-1);}
+  // ケーブルとモニターに囲まれた白い隙間（外周とつながらない）にも種を置く
+  for(let y=545;y<615;y++)for(let x=735;x<800;x++)st.push(y*W+x);
+  while(st.length){const p=st.pop();if(bg[p]||!isW(p))continue;bg[p]=1;const x=p%W,y=(p/W)|0;
+    if(x>0)st.push(p-1);if(x<W-1)st.push(p+1);if(y>0)st.push(p-W);if(y<H-1)st.push(p+W);}
+  // 1b) モニター下の薄い灰色の影は、首まわりの帯だけ基準をゆるめて背景扱いにする
+  {const inBand=(x,y)=>y>=535&&y<=625&&x>=380&&x<=830;
+   const loose=i=>{const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];const mn=Math.min(r,gg,b),mx=Math.max(r,gg,b);return mn>=185&&mx-mn<28;};
+   const q=[];for(let y=535;y<=625;y++)for(let x=380;x<=830;x++)if(bg[y*W+x])q.push(y*W+x);
+   while(q.length){const p=q.pop();const x=p%W,y=(p/W)|0;
+     for(const n of [p-1,p+1,p-W,p+W]){const nx=n%W,ny=(n/W)|0;if(!bg[n]&&inBand(nx,ny)&&loose(n)){bg[n]=1;q.push(n);}}}}
+  // 2) 縁の白フチ除去: 背景に接する2px帯は白との混色を分離して半透明に
+  const near=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x;if(bg[p])continue;
+    let n=0;for(let dy=-2;dy<=2&&!n;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&bg[yy*W+xx]){n=1;break;}}near[p]=n;}
+  for(let p=0;p<W*H;p++){const i=p*4;
+    if(bg[p]){d[i+3]=0;continue;}
+    if(near[p]){const mn=Math.min(d[i],d[i+1],d[i+2]);let a=(255-mn)/(255-150);a=Math.max(0,Math.min(1,a));
+      if(a<1&&a>0){for(let k=0;k<3;k++)d[i+k]=Math.max(0,Math.min(255,(d[i+k]-255*(1-a))/a));}
+      d[i+3]=Math.round(a*255);}
+  }
+  const full=id;
+  // 3) パーツ割り当て
+  const inArm=(x,R)=>x>=R.x0&&x<=R.x1;
+  function makePart(name,box,fn){
+    const [x0,y0,x1,y1]=box,w=x1-x0,h=y1-y0;const cc=document.createElement('canvas');cc.width=w;cc.height=h;
+    const gg=cc.getContext('2d');const o=gg.createImageData(w,h);const od=o.data;
+    for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const si=(y*W+x)*4,oi=((y-y0)*w+(x-x0))*4;const px=fn(x,y,si);if(!px)continue;
+      od[oi]=px[0];od[oi+1]=px[1];od[oi+2]=px[2];od[oi+3]=px[3];}
+    gg.putImageData(o,0,0);return {name,x:x0,y:y0,w,h,canvas:cc};
+  }
+  const orig=(si)=>[d[si],d[si+1],d[si+2],d[si+3]];
+  // モニター下端の輪郭線（y548〜558）も頭側へ。首の柱（x565〜648）とケーブル（x>780）は胴体側
+  const headEdge=()=>false; // 実測で箱の下端はy541。HEAD_CUT=544で切れば足りる
+  const head=makePart('head',[370,130,840,HEAD_CUT+10],(x,y,si)=>d[si+3]&&(y<HEAD_CUT||headEdge(x,y))?orig(si):null);
+  const armFn=R=>(x,y,si)=>{if(!inArm(x,R)||!d[si+3])return null;
+    if(y<CUFF_CUT)return [JERSEY[0],JERSEY[1],JERSEY[2],d[si+3]]; // 袖の中に隠れる部分は黒ジャージ色
+    return orig(si);};
+  const armL=makePart('arm_left',[ARM_L.x0,ARM_TOP,ARM_L.x1+1,H],armFn(ARM_L));
+  const armR=makePart('arm_right',[ARM_R.x0,ARM_TOP,ARM_R.x1+1,H],armFn(ARM_R));
+  const torso=makePart('torso',[0,HEAD_CUT-30,W,H],(x,y,si)=>{
+    const a=d[si+3];
+    const armPix=y>=CUFF_CUT&&(inArm(x,ARM_L)||inArm(x,ARM_R));
+    if(y<HEAD_CUT){ // 首の付け根: モニターが傾いても隙間が出ないよう暗色で延長（モニターの裏に隠れる）
+      if(x>=430&&x<=780&&y>=HEAD_CUT-24)return [NECK[0],NECK[1],NECK[2],255];return null;}
+    if(headEdge(x,y))return null;
+    if(armPix){ // 袖口の内側: 腕が揺れても穴が見えないよう黒ジャージ色で補完
+      for(const [cx,cy,rx] of [[268,CUFF_CUT,52],[932,CUFF_CUT,54]]){const ex=(x-cx)/rx,ey=(y-cy)/9;if(ex*ex+ey*ey<=1)return [JERSEY[0],JERSEY[1],JERSEY[2],255];}
+      return null;}
+    return a?orig(si):null;});
+  // 画面（ガラス部分）: 砂嵐オーバーレイ用の位置
+  const screen={x:438,y:186,w:340,h:286,r:38};
+  window.parts={head,armL,armR,torso};
+  window.meta={W,H,PIV,screen,HEAD_CUT,CUFF_CUT,ARM_TOP,ARM_L,ARM_R};
+  // 背景透過済み全体（確認用）
+  const fc=document.createElement('canvas');fc.width=W;fc.height=H;fc.getContext('2d').putImageData(full,0,0);
+  window.fullCanvas=fc;
+  window.show=(n)=>{const o=document.getElementById('out');o.innerHTML='';const cv=n==='full'?fc:window.parts[n].canvas;cv.style.display='block';o.appendChild(cv);return [cv.width,cv.height];};
+  window.urls={};for(const k in window.parts){window.urls[k]=window.parts[k].canvas.toDataURL('image/webp',0.92);}
+  // 単体HTMLの組み立て（画像はすべてbase64埋め込み）
+  let tpl=await (await fetch('/work/claude/t046/motion-src.html')).text();
+  for(const k in window.parts){const p=window.parts[k];
+    tpl=tpl.split(`__${k}__`).join(window.urls[k]).split(`__${k}_x__`).join(p.x).split(`__${k}_y__`).join(p.y);}
+  tpl=tpl.replace('__PIV__',JSON.stringify(PIV)).replace('__SCREEN__',JSON.stringify(screen));
+  window.finalHTML=tpl;
+  document.title='ready';
+})();
+</script></body></html>

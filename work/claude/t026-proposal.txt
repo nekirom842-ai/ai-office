@@ -1,0 +1,1 @@
+【開発部T026】下書き完成: work\t026-article.txt（タイトル案1「余っていた古いPCを『AIオフィス』にしてみた ― i7-6700・GPUなしで動画エンコードを実測」、本文約3,300字・概算、出典8件+確認日）。実測はT021のffmpeg3回分のみ使用（h264_qsv約6.3倍速等）。Whisper・Ollamaは記録上未計測のため数値なしと明記。アイキャッチPNGは非対話でffmpeg/.NET実行が拒否され未生成→SVG版work\t026-eyecatch.svgと1行生成スクリプトwork\claude\t026-eyecatch\make-eyecatch.ps1を用意。目安箱[権限]ffmpeg許可ルールが一致せず実行不可

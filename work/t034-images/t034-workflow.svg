@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="'Yu Gothic UI','Yu Gothic','Meiryo','Noto Sans JP',sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555555"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="720" fill="#ffffff"/>
+  <text x="40" y="56" font-size="34" font-weight="bold" fill="#191919">AIオフィスの分業と検証の流れ</text>
+  <text x="40" y="92" font-size="19" fill="#666666">作った本人は検証しない／大事なことは人間が決める</text>
+
+  <!-- 指摘→修正ループ（検証→クララ） -->
+  <path d="M1110,190 C1110,120 860,112 820,140" fill="none" stroke="#555555" stroke-width="2" stroke-dasharray="7 5" marker-end="url(#a)"/>
+  <text x="965" y="108" font-size="16" fill="#444444" text-anchor="middle">指摘 → 修正（往復は最大2回）</text>
+
+  <!-- ねきろむ -->
+  <rect x="40" y="190" width="220" height="150" rx="12" fill="#fff3ea" stroke="#f47230" stroke-width="2.5"/>
+  <text x="150" y="232" font-size="24" font-weight="bold" fill="#191919" text-anchor="middle">ねきろむ</text>
+  <text x="150" y="258" font-size="16" fill="#666666" text-anchor="middle">（人間）</text>
+  <text x="150" y="290" font-size="18" fill="#191919" text-anchor="middle">指示を出す</text>
+  <text x="150" y="318" font-size="18" fill="#191919" text-anchor="middle">最終承認・公開の判断</text>
+
+  <!-- 監督ふわ -->
+  <rect x="340" y="190" width="240" height="150" rx="12" fill="#eef5fd" stroke="#257de0" stroke-width="2"/>
+  <text x="460" y="232" font-size="24" font-weight="bold" fill="#191919" text-anchor="middle">監督ふわ</text>
+  <text x="460" y="258" font-size="16" fill="#666666" text-anchor="middle">Muse</text>
+  <text x="460" y="290" font-size="18" fill="#191919" text-anchor="middle">受付・誰に頼むか決める</text>
+  <text x="460" y="318" font-size="18" fill="#191919" text-anchor="middle">進み具合のまとめ報告</text>
+
+  <!-- クララ -->
+  <rect x="670" y="140" width="260" height="105" rx="12" fill="#eef5fd" stroke="#257de0" stroke-width="2"/>
+  <text x="800" y="176" font-size="22" font-weight="bold" fill="#191919" text-anchor="middle">開発部クララ</text>
+  <text x="800" y="200" font-size="16" fill="#666666" text-anchor="middle">Claude Code</text>
+  <text x="800" y="228" font-size="18" fill="#191919" text-anchor="middle">スクリプト・ファイル作業</text>
+
+  <!-- ジェーン -->
+  <rect x="670" y="285" width="260" height="105" rx="12" fill="#eef5fd" stroke="#257de0" stroke-width="2"/>
+  <text x="800" y="321" font-size="22" font-weight="bold" fill="#191919" text-anchor="middle">調査部ジェーン</text>
+  <text x="800" y="345" font-size="16" fill="#666666" text-anchor="middle">Gemini系</text>
+  <text x="800" y="373" font-size="18" fill="#191919" text-anchor="middle">調べもの・事実確認</text>
+
+  <!-- 検証 -->
+  <rect x="1010" y="190" width="230" height="150" rx="12" fill="#e9f8f4" stroke="#00a888" stroke-width="2"/>
+  <text x="1125" y="232" font-size="24" font-weight="bold" fill="#191919" text-anchor="middle">検証</text>
+  <text x="1125" y="258" font-size="16" fill="#666666" text-anchor="middle">ChatGPT無料版</text>
+  <text x="1125" y="290" font-size="18" fill="#191919" text-anchor="middle">担当とは別のAIが確認</text>
+  <text x="1125" y="318" font-size="18" fill="#191919" text-anchor="middle">出典・実測があるか</text>
+
+  <!-- 矢印 -->
+  <g stroke="#555555" stroke-width="2.5" fill="none" marker-end="url(#a)">
+    <line x1="262" y1="250" x2="336" y2="250"/>
+    <line x1="582" y1="245" x2="666" y2="195"/>
+    <line x1="582" y1="290" x2="666" y2="337"/>
+    <line x1="932" y1="195" x2="1006" y2="245"/>
+    <line x1="932" y1="337" x2="1006" y2="290"/>
+    <path d="M1125,342 L1125,432 L150,432 L150,344"/>
+  </g>
+  <text x="299" y="240" font-size="16" fill="#444444" text-anchor="middle">指示</text>
+  <text x="400" y="422" font-size="17" fill="#444444" text-anchor="middle">完成の報告 → ねきろむが最終承認</text>
+
+  <!-- 台帳 -->
+  <rect x="40" y="466" width="1200" height="74" rx="12" fill="#f4f4f4" stroke="#bbbbbb" stroke-width="1.5"/>
+  <text x="640" y="497" font-size="20" font-weight="bold" fill="#191919" text-anchor="middle">台帳（1つのファイル）</text>
+  <text x="640" y="525" font-size="17" fill="#444444" text-anchor="middle">業務ごとに担当・検証者・進み具合・提案や報告を記録。AI同士はこれを読んで動く</text>
+
+  <!-- 業務の流れ -->
+  <g font-size="19" font-weight="bold" fill="#191919" text-anchor="middle">
+    <rect x="40" y="574" width="150" height="50" rx="25" fill="#ffffff" stroke="#999999" stroke-width="1.5"/><text x="115" y="606">受付</text>
+    <rect x="250" y="574" width="150" height="50" rx="25" fill="#ffffff" stroke="#999999" stroke-width="1.5"/><text x="325" y="606">提案</text>
+    <rect x="460" y="574" width="150" height="50" rx="25" fill="#ffffff" stroke="#999999" stroke-width="1.5"/><text x="535" y="606">分担決定</text>
+    <rect x="670" y="574" width="150" height="50" rx="25" fill="#ffffff" stroke="#999999" stroke-width="1.5"/><text x="745" y="606">作業</text>
+    <rect x="880" y="574" width="150" height="50" rx="25" fill="#e9f8f4" stroke="#00a888" stroke-width="1.5"/><text x="955" y="606">検証</text>
+    <rect x="1090" y="574" width="150" height="50" rx="25" fill="#fff3ea" stroke="#f47230" stroke-width="1.5"/><text x="1165" y="606">完成</text>
+  </g>
+  <g stroke="#555555" stroke-width="2" marker-end="url(#a)">
+    <line x1="194" y1="599" x2="246" y2="599"/>
+    <line x1="404" y1="599" x2="456" y2="599"/>
+    <line x1="614" y1="599" x2="666" y2="599"/>
+    <line x1="824" y1="599" x2="876" y2="599"/>
+    <line x1="1034" y1="599" x2="1086" y2="599"/>
+  </g>
+
+  <text x="40" y="676" font-size="16" fill="#444444">※ 削除・購入・外部への送信や公開・OS/BIOSの変更は、ねきろむが承認しない限りAIは行わない</text>
+</svg>

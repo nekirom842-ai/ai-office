@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T011 部署アニメ デモ（5状態確認用）</title>
+<style>
+  :root{--bg:#0b0e14;--floor:#121826;--panel:#171f30;--line:#2a3752;--text:#e8edf7;--muted:#93a1bb;--accent:#ffd23f;--ok:#3ddc84;--warn:#ffb020;--blue:#6cb8ff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI",sans-serif;padding:14px}
+  h1{font-size:17px;margin-bottom:6px}
+  p{color:var(--muted);font-size:12px;line-height:1.5}
+  .ctl{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+  .ctl button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;cursor:pointer}
+  .depts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+  .dept{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+  .dept .name{font-size:13px;color:var(--muted);letter-spacing:.1em}
+  .dept .who{font-size:19px;margin:3px 0 8px}
+  .bubble{background:#0d1220;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.5;min-height:52px}
+  .desk{height:10px;border-radius:4px;background:linear-gradient(90deg,#3a4a6b,#54678c);margin-top:12px}
+  .badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--line);margin-top:9px}
+</style>
+<link rel="stylesheet" href="office-anim.css">
+</head><body>
+<h1>T011 部署アニメ デモ（本番データは使いません）</h1>
+<p>ボタンで各部署の状態を 待機中→作業中→完了→要確認→停止中 の順に切り替えます。5秒ごとに再描画（差分更新）しても動きが最初に戻らないことを確認できます。</p>
+<div class="ctl" id="ctl"></div>
+<div id="page-office" class="on"><div class="depts" id="depts"></div></div>
+<script src="office-anim.js" charset="utf-8"></script>
+<script>
+const STATES=["idle","working","done","attention","stopped"];
+const data={agents:[
+ {id:"fuwa",name:"ふわ",role:"監督",status:"監督中",department:"監督室",message:"デモ：監督室"},
+ {id:"claude",name:"Claude Code",role:"構築・実装",status:"作業中",department:"開発部",message:"デモ：開発部"},
+ {id:"gemini",name:"Gemini系",role:"調査・レビュー",status:"待機中",department:"調査部",message:"デモ：調査部"},
+ {id:"local",name:"ローカルモデル",role:"見張り・分類",status:"GPU復旧待ち",department:"GPUラボ",message:"デモ：GPUラボ"},
+ {id:"morita",name:"森田さん",role:"最終承認",status:"要確認",department:"社長室",message:"デモ：社長室"}],
+ tasks:[{id:"D1",owner:"claude",phase:"in_progress",progress:60}]};
+const box=document.getElementById("depts"),ctl=document.getElementById("ctl");
+function draw(){OfficeAnim.render(box,data);}
+data.agents.forEach(a=>{const b=document.createElement("button");
+  b.onclick=()=>{const cur=OfficeAnim.toState(a);a.status_code=STATES[(STATES.indexOf(cur)+1)%5];a.status=OfficeAnim.LABEL[a.status_code];draw();};
+  b.textContent=a.department+"：次の状態へ";ctl.appendChild(b);});
+const all=document.createElement("button");all.textContent="全員 作業中→完了";
+all.onclick=()=>{data.agents.forEach(a=>{a.status_code="working";a.status="作業中";});draw();
+  setTimeout(()=>{data.agents.forEach(a=>{a.status_code="done";a.status="完了";});draw();},1500);};
+ctl.appendChild(all);
+draw();setInterval(draw,5000);
+OfficeAnim.syncPause();
+</script>
+</body></html>

@@ -1,0 +1,1 @@
+作成: inbox-video\受け取り→scripts\video_pipeline.py(scan=Whisper文字起こし+ジェーン依頼文生成/--watchは前面のみ、build=plan.json検証→ffmpeg edit.ps1・カット版・切り抜き・字幕。--runで書き出し、上書きなし)、依頼文テンプレ scripts\templates\jane-video-request.md、テスト scripts\test_video_pipeline.py、手順書 work\t025-claude.md。ffmpeg導入済、faster-whisper未導入。テスト・実書き出しは実行承認待ちで未実行。目安箱[権限]python実行の許可追加希望/[懸念]長尺は依頼文が長大

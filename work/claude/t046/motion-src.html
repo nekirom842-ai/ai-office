@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>T046 ねきロボ 待機モーション第2弾</title>
+<style>
+  html,body{margin:0;height:100%;background:#f4f4f2;overflow:hidden}
+  /* 元画像と同じ 1206x1608 の座標系。ウィンドウに合わせて拡大縮小 */
+  #stage{position:absolute;left:50%;top:50%;width:1206px;height:1608px;transform-origin:0 0}
+  #rig,.layer{position:absolute;left:0;top:0;width:1206px;height:1608px}
+  .part{position:absolute;display:block}
+  #noise{position:absolute;opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage"><div id="rig">
+  <div class="layer" id="armL"><img class="part" src="__armL__" style="left:__armL_x__px;top:__armL_y__px"></div>
+  <div class="layer" id="armR"><img class="part" src="__armR__" style="left:__armR_x__px;top:__armR_y__px"></div>
+  <div class="layer" id="torso"><img class="part" src="__torso__" style="left:__torso_x__px;top:__torso_y__px"></div>
+  <div class="layer" id="head"><img class="part" src="__head__" style="left:__head_x__px;top:__head_y__px">
+    <canvas id="noise" width="170" height="143"></canvas></div>
+</div></div>
+<script>
+// 10秒ループ。すべて時刻tの関数で決まる（?t=3.2 で静止表示＝確認用）
+const P=__PIV__, S=__SCREEN__;
+const $=id=>document.getElementById(id);
+const nz=$('noise');Object.assign(nz.style,{left:S.x+'px',top:S.y+'px',width:S.w+'px',height:S.h+'px',borderRadius:S.r+'px'});
+const nctx=nz.getContext('2d');
+function fit(){const s=Math.min(innerWidth/1206,innerHeight/1608)*0.98;$('stage').style.transform=`scale(${s}) translate(-50%,-50%)`;}
+addEventListener('resize',fit);fit();
+const TAU=Math.PI*2, ease=x=>x*x*(3-2*x);
+function noiseFrame(seed){const im=nctx.createImageData(170,143),d=im.data;let s=seed*9301+49297;
+  for(let i=0;i<d.length;i+=4){s=(s*1103515245+12345)&0x7fffffff;const v=(s>>16)&255;const line=((i/4/170)|0)%3===0?0.6:1;
+    d[i]=d[i+1]=d[i+2]=v*line;d[i+3]=255;}nctx.putImageData(im,0,0);}
+function screenAlpha(t){ // 2.0秒に一瞬チラつき、6.2〜6.8秒に砂嵐→通常顔へ
+  if(t>=2.0&&t<2.12)return 0.55;
+  if(t>=6.2&&t<6.8)return 1;
+  if(t>=6.8&&t<7.1)return (t<6.9||t>=7.0)?0.5:0;
+  return 0;}
+function render(t){
+  const breath=-2*(1-Math.cos(TAU*t/5));                 // 呼吸: 5秒周期で0〜-4px上下
+  $('rig').style.transform=`translateY(${breath}px)`;
+  // 首かしげ: 3秒で左へ、7秒で右へ、10秒で元へ（最大2.5度）
+  let a=0;if(t<3)a=-2.5*ease(t/3);else if(t<7)a=-2.5+5*ease((t-3)/4);else a=2.5-2.5*ease((t-7)/3);
+  const hb=-1*(1-Math.cos(TAU*(t-0.3)/5));                // 頭は呼吸に少し遅れて上下
+  $('head').style.transformOrigin=`${P.head[0]}px ${P.head[1]}px`;
+  $('head').style.transform=`translateY(${hb}px) rotate(${a}deg)`;
+  // 腕: ゆっくり前後（左右は逆位相）。回転＋縦の縮みで前後の奥行きを表現
+  const ph=Math.sin(TAU*t/5);
+  for(const [id,sgn,pv] of [['armL',1,P.armL],['armR',-1,P.armR]]){
+    const v=ph*sgn;const el=$(id);el.style.transformOrigin=`${pv[0]}px ${pv[1]}px`;
+    el.style.transform=`rotate(${2.2*v}deg) scaleY(${1-0.022*Math.abs(v)})`;}
+  const na=screenAlpha(t);nz.style.opacity=na;if(na>0)noiseFrame((t*60)|0);
+}
+const q=new URLSearchParams(location.search).get('t');
+if(q!==null){render(parseFloat(q)%10);}
+else{const t0=performance.now();(function loop(now){render(((now-t0)/1000)%10);requestAnimationFrame(loop);})(t0);}
+</script>
+</body>
+</html>

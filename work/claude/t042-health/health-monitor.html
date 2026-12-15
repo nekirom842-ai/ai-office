@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<!-- 外部への通信を一切させない（CDN・送信・画像読込すべて禁止）。T042 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>健康モニター（T042 試作）</title>
+<style>
+  :root {
+    --bg: #f4f5f7; --card: #ffffff; --ink: #1b1b1b; --ink2: #5d5d5d; --line: #e3e3e3;
+    --bar: #257de0; --missing: #b5b5b5; --sample: #b3261e; --sample-bg: #fdecea;
+    --pending-bg: #eef4fc; --nodata-bg: #f0f0f0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111111; --card: #191919; --ink: #f0f0f0; --ink2: #b0b0b0; --line: #333333;
+      --bar: #338ced; --missing: #6a6a6a; --sample: #ff8a80; --sample-bg: #3a1714;
+      --pending-bg: #16263a; --nodata-bg: #242424;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 12px 12px 40px; }
+  header h1 { font-size: 1.25rem; margin: 4px 0 2px; }
+  .meta { color: var(--ink2); font-size: .85rem; }
+  .meta div { overflow-wrap: anywhere; }
+  .banner { position: sticky; top: 0; z-index: 5; margin: 0 -12px 10px; padding: 8px 12px;
+    background: var(--sample-bg); color: var(--sample); font-weight: 700; border-bottom: 2px solid var(--sample);
+    text-align: center; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .toolbar button, .toolbar label { font: inherit; font-size: .9rem; padding: 8px 12px; min-height: 40px;
+    border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; }
+  .toolbar input[type=file] { display: none; }
+  h2 { font-size: 1rem; margin: 18px 0 8px; color: var(--ink2); }
+  .card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px; margin-bottom: 10px; overflow: hidden; }
+  .card.pending { background: var(--pending-bg); }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .card-title { font-weight: 700; }
+  .tag { font-size: .75rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink2); white-space: nowrap; }
+  .tag.sample { color: var(--sample); border-color: var(--sample); font-weight: 700; }
+  .tag.real { color: var(--ink); }
+  .hero { font-size: 2rem; font-weight: 700; line-height: 1.2; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .hero small { font-size: .9rem; font-weight: 400; color: var(--ink2); margin-left: 4px; }
+  .sub { color: var(--ink2); font-size: .85rem; }
+  .chart { margin-top: 8px; }
+  .chart svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+  .readout { min-height: 1.4em; font-size: .85rem; color: var(--ink2); font-variant-numeric: tabular-nums; }
+  details { margin-top: 6px; font-size: .85rem; }
+  summary { cursor: pointer; color: var(--ink2); padding: 4px 0; }
+  .tbl { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  td.miss { color: var(--ink2); }
+  .nodata-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .nodata { background: var(--nodata-bg); border: 1px dashed var(--line); border-radius: 10px; padding: 10px; }
+  .nodata b { display: block; }
+  .nodata span { font-size: .8rem; color: var(--ink2); }
+  .watermark { position: absolute; right: 8px; bottom: 6px; font-size: .7rem; font-weight: 700;
+    color: var(--sample); opacity: .8; pointer-events: none; }
+  .err { background: var(--sample-bg); color: var(--sample); padding: 10px; border-radius: 8px; white-space: pre-wrap; }
+  footer { margin-top: 20px; color: var(--ink2); font-size: .8rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="banner" class="banner" hidden></div>
+  <header>
+    <h1>健康モニター</h1>
+    <div class="meta" id="meta"></div>
+  </header>
+  <div class="toolbar">
+    <button type="button" id="btn-toggle">サンプル表示に切替</button>
+    <label>JSONを読み込む（端末内のみ）<input type="file" id="file" accept=".json,application/json"></label>
+  </div>
+  <div id="error"></div>
+  <h2 id="h-active">記録がある項目</h2>
+  <div id="active"></div>
+  <h2 id="h-nodata">記録なし（未計測。0ではありません）</h2>
+  <div id="nodata" class="nodata-list"></div>
+  <footer>
+    個人の健康データです。このページは外部と通信しません（読み込んだJSONも端末内だけで処理）。<br>
+    「—」「欠測」はデータが無いことを表し、0とは区別しています。
+  </footer>
+</div>
+
+<!-- 実データ欄：build_health_monitor.py が週次でこのブロックの中身を丸ごと差し替える -->
+<script id="health-data" type="application/json">
+{
+  "schema": "health-monitor/v1",
+  "generatedAt": "2026-12-13T19:38:00+09:00",
+  "generatedBy": "クララ（T042試作の初期値。ふわから伝達された平均値のみ）",
+  "source": "Apple Health（health-cli 経由・ふわ取得）",
+  "timezone": "Asia/Tokyo",
+  "range": { "start": "2026-11-30", "end": "2026-12-12" },
+  "isSample": false,
+  "metrics": [
+    { "id": "steps", "status": "ok", "daily": [],
+      "summary": { "avg": 13327, "daysWithData": 13, "note": "直近平均（ふわ報告値）。日別データは次回更新で投入" } },
+    { "id": "distance_km", "status": "pending" },
+    { "id": "flights_climbed", "status": "pending" },
+    { "id": "walking_speed_kmh", "status": "pending" },
+    { "id": "sleep_hours", "status": "no_data" },
+    { "id": "resting_heart_rate", "status": "no_data" },
+    { "id": "active_energy_kcal", "status": "no_data" },
+    { "id": "body_mass_kg", "status": "no_data" },
+    { "id": "workout_minutes", "status": "no_data" }
+  ]
+}
+</script>
+
+<!-- 表示確認用のサンプル（架空の数値）。実測ではない -->
+<script id="sample-data" type="application/json">
+{
+  "schema": "health-monitor/v1",
+  "generatedAt": "2026-12-13T19:38:00+09:00",
+  "generatedBy": "サンプル（架空データ・表示確認用）",
+  "source": "サンプル（実測ではありません）",
+  "timezone": "Asia/Tokyo",
+  "range": { "start": "2026-11-30", "end": "2026-12-12" },
+  "isSample": true,
+  "metrics": [
+    { "id": "steps", "status": "ok", "daily": [
+      {"date":"2026-11-30","value":10000},{"date":"2026-12-01","value":12000},{"date":"2026-12-02","value":9000},
+      {"date":"2026-12-03","value":15000},{"date":"2026-12-04","value":null},{"date":"2026-12-05","value":11000},
+      {"date":"2026-12-06","value":16000},{"date":"2026-12-07","value":8000},{"date":"2026-12-08","value":12000},
+      {"date":"2026-12-09","value":14000},{"date":"2026-12-10","value":10000},{"date":"2026-12-11","value":13000},
+      {"date":"2026-12-12","value":9000}] },
+    { "id": "distance_km", "status": "ok", "daily": [
+      {"date":"2026-11-30","value":7.0},{"date":"2026-12-01","value":8.5},{"date":"2026-12-02","value":6.0},
+      {"date":"2026-12-03","value":10.5},{"date":"2026-12-05","value":7.5},
+      {"date":"2026-12-06","value":11.0},{"date":"2026-12-07","value":5.5},{"date":"2026-12-08","value":8.5},
+      {"date":"2026-12-09","value":10.0},{"date":"2026-12-10","value":7.0},{"date":"2026-12-11","value":9.0},
+      {"date":"2026-12-12","value":6.5}] },
+    { "id": "flights_climbed", "status": "ok", "daily": [
+      {"date":"2026-11-30","value":5},{"date":"2026-12-01","value":10},{"date":"2026-12-02","value":0},
+      {"date":"2026-12-03","value":15},{"date":"2026-12-05","value":5},{"date":"2026-12-06","value":20},
+      {"date":"2026-12-07","value":5},{"date":"2026-12-08","value":10},{"date":"2026-12-09","value":10},
+      {"date":"2026-12-10","value":5},{"date":"2026-12-11","value":10},{"date":"2026-12-12","value":5}] },
+    { "id": "walking_speed_kmh", "status": "ok", "daily": [
+      {"date":"2026-11-30","value":4.5},{"date":"2026-12-01","value":4.6},{"date":"2026-12-02","value":4.4},
+      {"date":"2026-12-03","value":4.8},{"date":"2026-12-05","value":4.5},{"date":"2026-12-06","value":4.7},
+      {"date":"2026-12-07","value":4.3},{"date":"2026-12-08","value":4.6},{"date":"2026-12-09","value":4.7},
+      {"date":"2026-12-10","value":4.5},{"date":"2026-12-11","value":4.6},{"date":"2026-12-12","value":4.4}] },
+    { "id": "sleep_hours", "status": "ok", "note": "将来項目の表示例（Fitbit等で記録された場合）", "daily": [
+      {"date":"2026-12-06","value":7.0},{"date":"2026-12-07","value":6.5},{"date":"2026-12-08","value":null},
+      {"date":"2026-12-09","value":7.5},{"date":"2026-12-10","value":6.0},{"date":"2026-12-11","value":7.0},
+      {"date":"2026-12-12","value":8.0}] },
+    { "id": "blood_oxygen_pct", "label": "血中酸素（未登録項目の例）", "unit": "%", "decimals": 0, "aggregation": "mean",
+      "status": "ok", "note": "カタログに無い項目でも label/unit があれば自動で表示される例", "daily": [
+      {"date":"2026-12-10","value":97},{"date":"2026-12-11","value":96},{"date":"2026-12-12","value":98}] },
+    { "id": "resting_heart_rate", "status": "no_data" },
+    { "id": "active_energy_kcal", "status": "no_data" },
+    { "id": "body_mass_kg", "status": "no_data" },
+    { "id": "workout_minutes", "status": "pending" }
+  ]
+}
+</script>
+
+<script>
+"use strict";
+// ---- 項目カタログ：ここに無い項目も JSON に label/unit があれば表示される ----
+const CATALOG = {
+  steps:              { label: "歩数",           unit: "歩",   decimals: 0, aggregation: "sum"  },
+  distance_km:        { label: "距離（歩行+走行）", unit: "km",  decimals: 1, aggregation: "sum"  },
+  flights_climbed:    { label: "上った階数",      unit: "階",   decimals: 0, aggregation: "sum"  },
+  walking_speed_kmh:  { label: "歩行速度",        unit: "km/h", decimals: 1, aggregation: "mean" },
+  sleep_hours:        { label: "睡眠時間",        unit: "時間", decimals: 1, aggregation: "sum"  },
+  resting_heart_rate: { label: "安静時心拍",      unit: "bpm",  decimals: 0, aggregation: "mean" },
+  heart_rate_avg:     { label: "平均心拍",        unit: "bpm",  decimals: 0, aggregation: "mean" },
+  active_energy_kcal: { label: "消費カロリー（活動）", unit: "kcal", decimals: 0, aggregation: "sum" },
+  body_mass_kg:       { label: "体重",            unit: "kg",   decimals: 1, aggregation: "latest" },
+  workout_minutes:    { label: "ワークアウト",     unit: "分",   decimals: 0, aggregation: "sum"  }
+};
+const ORDER = Object.keys(CATALOG);
+const STATUS = ["ok", "pending", "no_data"];
+
+function validate(d) {
+  const errs = [];
+  if (!d || typeof d !== "object") return ["JSONの形式が違います"];
+  if (d.schema !== "health-monitor/v1") errs.push('schema は "health-monitor/v1" にしてください');
+  const re = /^\d{4}-\d{2}-\d{2}$/;
+  if (!d.range || !re.test(d.range.start) || !re.test(d.range.end) || d.range.start > d.range.end)
+    errs.push("range.start / range.end（YYYY-MM-DD, start<=end）が必要です");
+  if (!Array.isArray(d.metrics)) { errs.push("metrics は配列にしてください"); return errs; }
+  const seen = new Set();
+  d.metrics.forEach((m, i) => {
+    const w = `metrics[${i}]` + (m && m.id ? `(${m.id})` : "");
+    if (!m || !/^[a-z0-9_]+$/.test(m.id || "")) { errs.push(w + ": id は英小文字・数字・_ のみ"); return; }
+    if (seen.has(m.id)) errs.push(w + ": id が重複"); seen.add(m.id);
+    if (!STATUS.includes(m.status)) errs.push(w + ": status は ok / pending / no_data");
+    if (!CATALOG[m.id] && (!m.label || !m.unit)) errs.push(w + ": カタログに無い項目は label と unit が必要");
+    const daily = m.daily || [];
+    if (!Array.isArray(daily)) { errs.push(w + ": daily は配列"); return; }
+    const ds = new Set();
+    daily.forEach(p => {
+      if (!p || !re.test(p.date)) errs.push(w + ": daily の date が不正");
+      else if (d.range && (p.date < d.range.start || p.date > d.range.end)) errs.push(w + `: ${p.date} が range 外`);
+      else if (ds.has(p.date)) errs.push(w + `: ${p.date} が重複`);
+      if (p) ds.add(p.date);
+      if (p && p.value !== null && (typeof p.value !== "number" || !isFinite(p.value))) errs.push(w + `: ${p.date} の value は数値か null`);
+    });
+    if (m.status !== "ok" && daily.some(p => p && p.value !== null)) errs.push(w + ": status が ok 以外なのに数値があります");
+  });
+  return errs;
+}
+
+function days(range) {
+  const out = []; const d = new Date(range.start + "T00:00:00Z"); const end = new Date(range.end + "T00:00:00Z");
+  while (d <= end && out.length < 400) { out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
+  return out;
+}
+const md = s => `${+s.slice(5, 7)}/${+s.slice(8, 10)}`;
+function fmt(v, dec) { return v === null || v === undefined ? "—" : v.toLocaleString("ja-JP", { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+function el(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) { if (k === "class") e.className = v; else e.setAttribute(k, v); }
+  kids.flat().forEach(k => { if (k !== null && k !== undefined) e.append(k.nodeType ? k : String(k)); });
+  return e;
+}
+const SVGNS = "http://www.w3.org/2000/svg";
+function s(tag, attrs, text) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+// 1系列の棒グラフ（欠測日は棒を描かず、底に灰色の短い印）
+function chart(series, meta, avg, readout) {
+  const W = 320, H = 132, L = 4, R = 4, T = 16, B = 18, n = series.length;
+  const vals = series.map(p => p.value).filter(v => v !== null);
+  const max = Math.max(...vals, avg || 0) * 1.1 || 1;
+  const pw = W - L - R, ph = H - T - B, slot = pw / n, gap = Math.min(2, slot * 0.2), bw = slot - gap;
+  const y = v => T + ph - (v / max) * ph;
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `${meta.label}の日別グラフ` });
+  svg.append(s("line", { x1: L, x2: W - R, y1: T + ph, y2: T + ph, stroke: "var(--line)", "stroke-width": 1 }));
+  series.forEach((p, i) => {
+    const x = L + i * slot + gap / 2;
+    if (p.value === null) {
+      svg.append(s("rect", { x, y: T + ph - 3, width: bw, height: 3, fill: "var(--missing)" }));
+    } else {
+      const top = y(p.value), h = Math.max(T + ph - top, 0.5), r = Math.min(4, bw / 2, h);
+      svg.append(s("path", { fill: "var(--bar)", d:
+        `M${x},${T + ph}V${top + r}Q${x},${top} ${x + r},${top}H${x + bw - r}Q${x + bw},${top} ${x + bw},${top + r}V${T + ph}Z` }));
+    }
+    const hit = s("rect", { x: L + i * slot, y: 0, width: slot, height: H, fill: "transparent", tabindex: 0 });
+    const txt = `${md(p.date)}　${p.value === null ? "欠測（データなし）" : fmt(p.value, meta.decimals) + meta.unit}`;
+    hit.append(s("title", {}, txt));
+    const show = () => { readout.textContent = txt; };
+    hit.addEventListener("click", show); hit.addEventListener("mouseenter", show); hit.addEventListener("focus", show);
+    svg.append(hit);
+  });
+  if (avg !== null && vals.length > 1) {
+    svg.append(s("line", { x1: L, x2: W - R, y1: y(avg), y2: y(avg), stroke: "var(--ink2)", "stroke-width": 1, "stroke-dasharray": "4 3", "pointer-events": "none" }));
+    svg.append(s("text", { x: W - R, y: y(avg) - 3, "text-anchor": "end", "font-size": 10, fill: "var(--ink2)", "pointer-events": "none" }, `平均 ${fmt(avg, meta.decimals)}`));
+  }
+  svg.append(s("text", { x: L, y: H - 4, "font-size": 10, fill: "var(--ink2)" }, md(series[0].date)));
+  svg.append(s("text", { x: W - R, y: H - 4, "font-size": 10, fill: "var(--ink2)", "text-anchor": "end" }, md(series[n - 1].date)));
+  svg.append(s("text", { x: L, y: 10, "font-size": 10, fill: "var(--ink2)" }, `最大 ${fmt(Math.max(...vals), meta.decimals)}${meta.unit}`));
+  return svg;
+}
+
+function headline(series, m, meta) {
+  const vals = series.map(p => p.value).filter(v => v !== null);
+  if (vals.length) {
+    if (meta.aggregation === "latest") {
+      const last = series.filter(p => p.value !== null).pop();
+      return { value: last.value, label: `最新（${md(last.date)}）`, n: vals.length };
+    }
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+    return { value: avg, label: meta.aggregation === "sum" ? "1日平均" : "期間平均", n: vals.length };
+  }
+  if (m.summary && typeof m.summary.avg === "number")
+    return { value: m.summary.avg, label: "1日平均", n: m.summary.daysWithData || null };
+  return { value: null, label: "", n: 0 };
+}
+
+let REAL = null, SAMPLE = null, current = null, showingSample = false;
+
+function render(d) {
+  current = d;
+  const sample = !!d.isSample;
+  const banner = document.getElementById("banner");
+  banner.hidden = !sample;
+  banner.textContent = "サンプル表示中：数値はすべて架空です（実測ではありません）";
+  document.getElementById("btn-toggle").textContent = showingSample ? "実データ表示に戻す" : "サンプル表示に切替";
+  const gen = d.generatedAt ? new Date(d.generatedAt) : null;
+  const meta = document.getElementById("meta"); meta.textContent = "";
+  meta.append(
+    el("div", {}, `期間：${d.range.start} 〜 ${d.range.end}（${days(d.range).length}日）`),
+    el("div", {}, `更新：${gen && !isNaN(gen) ? gen.toLocaleString("ja-JP", { timeZone: d.timezone || "Asia/Tokyo" }) : "不明"}　/ 出所：${d.source || "不明"}`)
+  );
+  const active = document.getElementById("active"), nodata = document.getElementById("nodata");
+  active.textContent = ""; nodata.textContent = "";
+  const ms = [...d.metrics].sort((a, b) => {
+    const ia = ORDER.indexOf(a.id), ib = ORDER.indexOf(b.id);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+  });
+  const range = days(d.range);
+  for (const m of ms) {
+    const meta = Object.assign({ label: m.id, unit: "", decimals: 1, aggregation: "mean" }, CATALOG[m.id] || {},
+      ...["label", "unit", "decimals", "aggregation"].filter(k => m[k] !== undefined).map(k => ({ [k]: m[k] })));
+    const isSample = sample || !!m.isSample;
+    if (m.status === "no_data") {
+      nodata.append(el("div", { class: "nodata" }, el("b", {}, meta.label), el("span", {}, "記録なし"),
+        isSample ? el("span", {}, "（サンプル）") : null));
+      continue;
+    }
+    const byDate = new Map((m.daily || []).map(p => [p.date, p.value]));
+    const series = range.map(date => ({ date, value: byDate.has(date) ? byDate.get(date) : null }));
+    const card = el("div", { class: "card" + (m.status === "pending" ? " pending" : "") });
+    card.append(el("div", { class: "card-head" }, el("span", { class: "card-title" }, meta.label),
+      isSample ? el("span", { class: "tag sample" }, "サンプル") :
+      m.status === "pending" ? el("span", { class: "tag" }, "取得可・未投入") : el("span", { class: "tag real" }, "実データ")));
+    if (m.status === "pending") {
+      card.append(el("div", { class: "hero" }, "—"),
+        el("div", { class: "sub" }, "Apple Healthに記録あり。このアプリへはまだ数値を入れていません（次回の週次更新で表示）"));
+      active.append(card); continue;
+    }
+    const h = headline(series, m, meta);
+    card.append(el("div", { class: "hero" }, fmt(h.value, meta.decimals), el("small", {}, meta.unit + (h.label ? "／" + h.label : ""))));
+    const hasDaily = series.some(p => p.value !== null);
+    const missing = series.filter(p => p.value === null).length;
+    card.append(el("div", { class: "sub" },
+      hasDaily ? `${h.n}日分の平均${missing ? `・欠測${missing}日（0として数えていません）` : ""}` :
+      `${h.n ? h.n + "日分。" : ""}${(m.summary && m.summary.note) || "日別データは未投入"}`));
+    if (m.note) card.append(el("div", { class: "sub" }, m.note));
+    if (hasDaily) {
+      const readout = el("div", { class: "readout" }, "棒をタップすると日別の値を表示");
+      card.append(el("div", { class: "chart" }, chart(series, meta, meta.aggregation === "latest" ? null : h.value, readout)), readout);
+      const rows = series.map(p => el("tr", {}, el("td", {}, md(p.date)),
+        el("td", p.value === null ? { class: "miss" } : {}, p.value === null ? "欠測" : fmt(p.value, meta.decimals))));
+      card.append(el("details", {}, el("summary", {}, "日別の表を見る"),
+        el("div", { class: "tbl" }, el("table", {}, el("tr", {}, el("th", {}, "日付"), el("th", {}, meta.unit)), rows))));
+    }
+    if (isSample) card.append(el("div", { class: "watermark" }, "サンプル・架空の値"));
+    active.append(card);
+  }
+  document.getElementById("h-nodata").hidden = !nodata.childElementCount;
+  document.getElementById("h-active").hidden = !active.childElementCount;
+}
+
+function showError(msgs) {
+  const box = document.getElementById("error"); box.textContent = "";
+  if (msgs && msgs.length) box.append(el("div", { class: "err" }, "データを表示できません：\n・" + msgs.join("\n・")));
+}
+
+function load(id) {
+  try { return JSON.parse(document.getElementById(id).textContent); } catch (e) { return null; }
+}
+
+REAL = load("health-data"); SAMPLE = load("sample-data");
+{
+  const errs = validate(REAL);
+  if (errs.length) { showError(errs); if (!validate(SAMPLE).length) { showingSample = true; render(SAMPLE); } }
+  else render(REAL);
+}
+document.getElementById("btn-toggle").addEventListener("click", () => {
+  showingSample = !showingSample; showError([]);
+  render(showingSample ? SAMPLE : REAL);
+});
+document.getElementById("file").addEventListener("change", ev => {
+  const f = ev.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    let d; try { d = JSON.parse(r.result); } catch (e) { showError(["JSONとして読めません"]); return; }
+    const errs = validate(d); showError(errs);
+    if (!errs.length) { showingSample = !!d.isSample; render(d); }
+  };
+  r.readAsText(f, "utf-8");
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFD8A8"/>
+      <stop offset="1" stop-color="#FCC2D7"/>
+    </linearGradient>
+  </defs>
+  <style>text{font-family:"Yu Gothic","Meiryo","Hiragino Sans",sans-serif;font-weight:bold}</style>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <text x="640" y="150" font-size="60" fill="#5F3DC4" text-anchor="middle">まとめ</text>
+  <rect x="190" y="200" width="900" height="330" rx="30" fill="#fff" opacity="0.92"/>
+  <g font-size="34" fill="#333">
+    <text x="240" y="270">✔ AIが書く別枠コーナー（名前は仮）</text>
+    <text x="240" y="330">✔ 2日に1回・朝7時ごろ下書き</text>
+    <text x="240" y="390">✔ 一次情報・出典・推測の明記を守る</text>
+    <text x="240" y="450">✔ 最後は必ず、ねきろむがチェック</text>
+    <text x="640" y="505" font-size="20" fill="#888" text-anchor="middle">ふわ（Muse）／クララ（Claude Code）／ジェーン（Gemini系）／ChatGPT無料版</text>
+  </g>
+  <text x="640" y="620" font-size="46" fill="#5F3DC4" text-anchor="middle">次回もお楽しみに！</text>
+  <text x="1250" y="705" font-size="18" fill="#7a5a6a" text-anchor="end" font-weight="normal">生成画像（SVG）／作成：クララ（Claude Code）</text>
+</svg>

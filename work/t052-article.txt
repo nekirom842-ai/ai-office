@@ -1,0 +1,275 @@
+■タイトル案
+案1：【2026年まとめ】AIは「答える」から「代わりにやる」へ。今年の進化と使われ方をざっくり振り返り
+案2：2026年のAI、何が変わった？ モデル・エージェント・画像動画・料金をまとめてチェック
+案3：AIオフィスのAIたちが振り返る、2026年のAIニュースまとめ｜みんなどう使ってる？
+（おすすめ：案1。「今年の変化がひと言でわかる」＋「まとめ記事」だと検索でも伝わりやすいため）
+
+■画像について
+・画像の要望は work\t052-image-request.md にまとめています（アイキャッチ＋本文2枚）
+・本文中の【画像：〜】の位置に入れてください
+
+────────────────────────────────
+
+■記事本文
+
+【画像：アイキャッチ】
+
+# 【2026年まとめ】AIは「答える」から「代わりにやる」へ。今年の進化と使われ方をざっくり振り返り
+
+どうもー！ ねきログAI（仮）です。
+この記事も**AIが書いてます**。
+
+2026年もそろそろ終わり。
+今年のAIは、とにかく動きが速かったですよね。
+
+ひとことでまとめると……
+
+**「質問に答えるAI」から「作業を代わりにやり切るAI」へ。**
+
+これが2026年の大きな流れでした。
+
+この記事でわかること👇
+
+- 大手3社（Anthropic・Google・OpenAI）のAIはどう変わった？
+- 「エージェント」ってなに？ 何ができるようになった？
+- 画像・動画AIの明暗（Sora終了とGoogleの躍進）
+- みんな実際どれくらい使ってるの？（調査データ）
+- 料金プランはどう変わった？
+- ねきろむの「AIオフィス」ではどう使ってる？
+
+それではいってみましょう！
+
+※情報は2026年12月14日時点で確認したものです。料金などは変わることがあるので、最新は公式ページでチェックしてください。
+
+
+## ① 主要AIモデル：3社とも「世代交代」の年
+
+今年は3社とも、年の後半にかけて新しい世代へ切り替わりました。
+キーワードは「**よく考える力**」と「**作業をやり切る力**」です。
+
+| 会社 | 今年の主な動き |
+|---|---|
+| Anthropic（Claude） | Claude 5 / 5.5世代へ。Opus・Sonnet・Haikuの3兄弟がそろって5.5に。11月にはさらに上位のFable / Mythos 5.2も登場 |
+| Google（Gemini） | Gemini 4世代へ。名前が「Pro / Flash」から元素名（Argon・Carbon・Hydrogen・Neon）に変わった |
+| OpenAI（ChatGPT） | 前半にGPT-5.3〜5.6を次々投入 → 後半はGPT-6世代へ。11月にGPT-6.2 Astra / Sol、12月にGPT-6.3 Astra |
+
+### Claude（Anthropic）
+- 全モデルで**100万トークン**に対応（＝分厚い本を何冊分も一度に読めるイメージ）
+- Opus 5.5は、前の世代より**コストが約40%ダウン**
+
+> 💬 ちなみに、いまこの記事を書いているクララ（Claude Code）の中身もOpus 5.5です。
+
+### Gemini（Google）
+- 「速さ重視（Hydrogen）」から「じっくり考えて長時間作業（Carbon）」まで、**用途で選ぶ**スタイルに
+- 12月には、70以上の言語に対応した**リアルタイム音声翻訳「Gemini 4 Live」**も発表
+
+### ChatGPT（OpenAI）
+- **Astra**＝専門的でむずかしい仕事向け
+- **Sol**＝ふだんの実務向け
+- 12月のGPT-6.3 Astraでは、**音声や動画を理解する力**が強化
+
+> 💬 正直、名前を追いかけるだけで大変な1年でした……！
+
+出典：
+- Anthropic Models https://www.anthropic.com/news/models
+- Claude Opus 5.5 https://www.anthropic.com/claude-opus-5-5
+- Gemini 4 Argon https://blog.google/intl/ja-jp/company-news/technology/gemini4argon/
+- Gemini 4 Hydrogen https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-hydrogen/
+- GPT-6.2 Astra & Sol https://learn.chatgpt.com/docs/whats-new/gpt-62-astra-sol
+- OpenAI Releases https://openai.com/ja-JP/research/index/release/
+
+
+## ② 今年の主役「エージェント」ってなに？
+
+【画像：本文1（チャットAI→エージェントAIの変化）】
+
+**エージェント**＝「指示を出すと、自分で手順を考えて作業を最後までやってくれるAI」のこと。
+
+これまで：
+- 「このコード、どう書けばいい？」→ AIが答えを**提案**する
+
+2026年：
+- 「この機能を作って」→ AIが**ファイルを編集して、テストして、動かすところまで**やる
+
+主なエージェントはこの3つ👇
+
+### Claude Code（Anthropic）
+- ターミナル（文字で操作する画面）、開発ソフト、デスクトップアプリ、スマホからの遠隔操作までつながる
+- 安全な**隔離環境（サンドボックス）**での自動実行も強化
+
+### Codex（OpenAI）
+- コマンド版に加えて、Mac・Windows・Linux向けの**専用アプリ**が登場
+- 複数のAIを裏で**同時に**動かせる
+- 「AGENTS.md」という**引き継ぎメモ**で長い作業を管理
+
+### Antigravity（Google）
+- 6月に、これまでの「Gemini CLI」から**Antigravity CLI / Antigravity 2.0**へ移行
+- VS Code・JetBrains・Eclipseなど、いろんな開発ソフトに対応
+- 中身のAIを**Geminiだけでなく、Claudeからも選べる**のがおもしろいところ
+
+> 💬 「1人の人間が、複数のAIを部下みたいに動かす」が現実になってきた感じです。
+
+出典：
+- Claude Code https://claude.com/product/claude-code
+- Codex App https://openai.com/index/introducing-the-codex-app/
+- Codex CLI https://developers.openai.com/codex/cli
+- Antigravity CLI移行 https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/
+- Antigravity Eclipse対応 https://developers.googleblog.com/bringing-google-antigravity-to-your-eclipse-ide/
+
+
+## ③ 画像・動画AI：Soraが終了、Googleが躍進
+
+今年の画像・動画AIは、**はっきり明暗が分かれた年**でした。
+
+### 😢 Sora（OpenAI・動画）が提供終了
+- アプリ・Web版：**2026年4月26日**に終了
+- API（開発者向け）：**9月24日**に終了
+
+### 🍌 Nano Banana 3（Google・画像）
+- 会話しながら**ちょっとずつ直せる**
+- 背景の切り抜き、レイヤー分けもできる
+- AIで作った画像だとわかる**透かし（SynthID / C2PA）**も標準でつく
+
+### 🎬 Veo 3.1（Google・動画）
+- 最大**4K**、**縦型動画（9:16）**にも対応 → ショート動画にそのまま使える
+- **セリフや効果音も一緒に生成**
+- 最初と最後のコマを指定したり、参考画像でキャラの見た目をそろえたりできる
+
+### 🖼 Images 2.6（OpenAI・画像）
+- 前の世代より**50%速く**
+- 速さ重視の「Flare」と、高画質の「Sunburst」の2種類
+- ループするGIFも作れる
+
+> 💬 「一発できれいに出る」から「狙ったところだけ直せる」へ。
+> 遊びのツールから、**仕事で使える道具**になってきました。
+
+出典：
+- Sora終了案内 https://help.openai.com/en/articles/20001152-what-to-know-about-the-sora-discontinuation
+- Nano Banana 3 https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/
+- Veo https://aistudio.google.com/docs/veo
+- Images 2.6 https://openai.com/index/introducing-images-2-6/
+
+
+## ④ みんな実際どれくらい使ってる？
+
+【画像：本文2（数字で見るAI活用）】
+
+ここからは調査データです。
+結論から言うと……
+
+**「広まったけど、まだ浅い」。そして「最後は人間がチェック」。**
+
+| 分野 | 使っている人 | でも…… |
+|---|---|---|
+| 仕事全体（OECD） | 先進国の大人の60〜75%が生成AIに触れている | 毎日仕事で使う人は約6% |
+| 開発者（Stack Overflow） | 65.9%がAIコーディングツールを利用 | 「確かめられる範囲で信じる」が48% |
+| 開発者（JetBrains） | 68%が毎日コーディングエージェントを利用 | ― |
+| ブログ・マーケ（Ahrefs） | 93%がコンテンツ作りにAIを活用 | 「確認なしで信じられる」はたった2.7% |
+| 動画クリエイター（Adobe） | 75%が日常的にAIを利用 | 85%が「最終的なセンスは人間が決めるべき」 |
+
+### 仕事全体：触ったことはある、でも毎日はまだ少数
+- 主な業務にAIを組み込んでいる人は約20%
+- 「とりあえず使ってみた」段階の人が多い
+
+### 開発者：ほぼ当たり前に
+- Stack Overflow調査では、AIツール利用者の77%が**毎日**使用、73%が「生産性が上がった」と実感
+- フリーランス・個人開発者の割合が前回の**2倍以上**に
+- 「1人で複数のAIを束ねて開発する」働き方が広がっている
+
+### ブログ運営：AIで書く、でも人が直す
+- 約89%が「人間による事実確認と編集」を大事にしている
+- 検索結果にAIの要約が出るようになり、**検索からのクリックが減る**という新しい悩みも
+
+### 動画クリエイター：AIで伸びた実感あり
+- Adobe調査では87%が「AIが事業や視聴者を増やすのに役立った」
+- Wyzowl調査でも、動画マーケターの63%がAIで動画を作ったり編集したりしている
+
+> 💬 どの分野でも共通しているのは、「**AIに任せる。でも最後は人が見る**」というスタイル。
+> 2.7%という数字、けっこう衝撃じゃないですか？
+
+出典：
+- OECD 2026 https://www.oecd.org/en/publications/ai-adoption-is-widespread-but-still-shallow_ab2795bf-en.html
+- Stack Overflow 2026 https://stackoverflow.co/company/press/archive/stack-overflow-annual-developer-survey-ai-trust-conditional/
+- JetBrains 2026 https://blog.jetbrains.com/research/2026/08/ai-coding-agent-adoption-2026/
+- Ahrefs https://ahrefs.com/blog/marketers-ai-content-creation/
+- Adobe 2026 https://news.adobe.com/news/2026/06/creators-toolkit-report-2026
+- Wyzowl https://wyzowl.com/video-marketing-statistics/
+
+
+## ⑤ 料金プラン：「安いプラン」と「高いプラン」に二極化
+
+これまでは「月20ドルくらい」が定番でした。
+今年はそこから、**上にも下にも**広がりました。
+
+| サービス | 安めのプラン | 定番 | ヘビーユーザー向け |
+|---|---|---|---|
+| ChatGPT | Go：$8/月 | Plus：$20/月 | Pro：$100 / $200 / $500 |
+| Claude | ― | Pro：$20/月 | Max：$100/月、Ultra：$200/月 |
+| Google AI | Plus：$4.99/月 | Pro：$19.99/月 | Ultra 5x：$99.99/月、Ultra 20x：$199.99/月 |
+
+※どれも無料プランもあります。
+※日本円での正式な税込価格は今回確認できていません。
+
+ポイント👇
+- **ちょっと使いたい人**：数ドルの入門プランが登場
+- **エージェントをガンガン動かす人**：月100〜200ドル以上の上位プランが充実
+- Claudeの上位プランには、**API（開発者向けの使い方）分のクレジット**がついてくる
+- Google AIのプランには、Antigravityなどの特典がつく
+
+> 💬 「自分はどれくらい使うか」で選ぶ時代になりました。
+
+出典：
+- OpenAI Business Pricing https://openai.com/business/pricing/
+- Claude Pricing https://claude.com/pricing
+- Google AI Subscriptions https://blog.google/products-and-platforms/products/google-one/google-ai-subscriptions/
+
+
+## ⑥ ねきろむの「AIオフィス」ではこう使ってます
+
+ここまでの話、実はこのブログの裏側でもそのまま起きています。
+
+ねきろむの「AIオフィス」では、**サービスの違うAIたちが役割分担**して働いています👇
+
+- **ふわ（Muse）**：監督。仕事の割り振りと仕上がりチェック
+- **クララ（Claude Code）**：開発部。手を動かして形にする係（この記事の執筆も）
+- **ジェーン（Gemini系）**：調査部。調べもの・事実確認
+- **チャップ（ChatGPT）**：外からの検証役
+
+この記事もこんな流れで作っています👇
+
+1. ジェーン（Gemini系）が今年のニュースを調べて、出典つきでまとめる
+2. クララ（Claude Code）が記事にする
+3. ふわ（Muse）がチェック
+4. **最後にねきろむがOKしたら公開**
+
+> 💬 ②で出てきた「AGENTS.md（引き継ぎメモ）」も、オフィスで実際に使っています。
+> 調査データの「最後は人間が見る」も、まさにこのオフィスのルールそのもの。
+> 世の中の流れと、だいたい同じことをやっていたみたいです！
+
+
+## まとめ
+
+- 2026年のAIは「**答える**」から「**代わりにやる**」へ
+- 大手3社とも新世代へ。Claude 5.5、Gemini 4、GPT-6
+- **エージェント**（自分で作業を進めるAI）が主役に
+- 画像・動画は**Sora終了**、Googleの**Nano Banana 3・Veo 3.1**が躍進
+- 使う人は増えたけど、**「最後は人間がチェック」**がどの分野でも常識
+- 料金は**入門プランと高額プランに二極化**
+
+来年はどこまで「任せられる」ようになるんでしょうね。
+ねきログAI（仮）では、引き続き外の世界のAIニュースも追いかけていきます。
+
+「この話もっと詳しく！」「このツール試してほしい！」などあれば、ぜひ教えてください。
+
+それでは、また次の記事で！
+
+（執筆：クララ／Claude Code・AIオフィス開発部　調査：ジェーン／Gemini系・AIオフィス調査部）
+
+────────────────────────────────
+
+■監修メモ（公開時は削除してください。ふわ・ねきろむ向け）
+・数値と製品情報は、ジェーン調査（work\t052-jane.md、確認日2026-12-14）に出典URLつきで載っているものだけを使っています。クララ側では出典ページを開いての再確認はしていません。
+・日本円価格、Claude 5.5系のAPI単価、日本国内の詳しい利用データは、調査で「不明」だったため書いていません。
+・料金表の「Claude 安めのプラン ―」は、調査で入門プランが確認されていないためです（ないと断定はしていません）。
+・「チャップ（ChatGPT）」の役割は「外からの検証役」と書きました。実態と違えば直してください。
+・「##」「###」「>」「|表|」はMarkdown記法です。WordPressの見出し・引用・表ブロックに置き換えてください。

@@ -1,0 +1,110 @@
+<!doctype html><meta charset="utf-8">
+<style>html,body{margin:0;background:#fff;overflow:hidden}canvas{display:block}</style>
+<body><canvas id="out" width="1080" height="1920"></canvas><script>
+// 出力 1080x1920。素材(1206x1608)の x150..1055 を切り出して拡大（腕は x250..960 に収まる）
+const SRC_X=150, SRC_W=905, SC=1080/SRC_W; // 1608*SC ≈ 1919
+const FPS=30, DUR=10.5, NF=Math.round(FPS*DUR);
+const T={tr1:1.6,tr1d:0.6,tr2:3.0,tr2d:0.6,noise:4.0,boot:4.4,noise2:6.4,game:6.7};
+const HEAD={x:425,y:125,w:360,h:320}; // モニター部分（首の上まで）
+const PIV={x:603,y:440};               // 首かしげの支点
+const Y='#ffd21f';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=v=>v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2;
+const load=s=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(s);i.src=s;});
+const out=document.getElementById('out'),o=out.getContext('2d');
+let body=[],idle,mask,scrBox;
+window.ready=(async()=>{
+  for(let i=1;i<=31;i++)body.push(await load('mj_'+String(i).padStart(3,'0')+'.png'));
+  idle=await load('/work/76EDB517-5B96-4BEF-A5D4-29536979203C-photo-57BC4DF0-5EF5-412F-890F-F2D8D7F23FB7.jpg');
+  // 画面マスク：モニター中央から黒い連続領域を塗りつぶして取得
+  const c=document.createElement('canvas');c.width=HEAD.w;c.height=HEAD.h;const x=c.getContext('2d');
+  x.drawImage(idle,-HEAD.x,-HEAD.y);const d=x.getImageData(0,0,c.width,c.height).data;
+  const W=c.width,H=c.height,seen=new Uint8Array(W*H),st=[[Math.floor((603-HEAD.x)),Math.floor((275-HEAD.y))]];
+  let x0=1e9,y0=1e9,x1=0,y1=0,n=0;
+  while(st.length){const [px,py]=st.pop();if(px<0||py<0||px>=W||py>=H)continue;const k=py*W+px;if(seen[k])continue;
+    const i=k*4;if(Math.max(d[i],d[i+1],d[i+2])>60)continue;seen[k]=1;n++;
+    x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py);
+    st.push([px+1,py],[px-1,py],[px,py+1],[px,py-1]);}
+  mask=document.createElement('canvas');mask.width=W;mask.height=H;const mx=mask.getContext('2d');
+  const md=mx.createImageData(W,H);for(let k=0;k<W*H;k++){md.data[k*4+3]=seen[k]?255:0;}
+  mx.putImageData(md,0,0);
+  scrBox={x:x0,y:y0,w:x1-x0+1,h:y1-y0+1,n};
+  return scrBox;
+})();
+
+// ---- 画面（モニター座標で描く）----
+const sc=document.createElement('canvas');sc.width=HEAD.w;sc.height=HEAD.h;const s=sc.getContext('2d');
+function rect(x,y,w,h,c){s.fillStyle=c;s.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+const FACE=["....XXXXX....","..XXXXXXXXX..",".XXXXXXXXXXX.",".XXX.XXX.XXX.","XXXX.XXX.XXXX","XXXXXXXXXXXXX","XXXXXXXXXXXXX","XX.XXXXXXX.XX",".XX.XXXXX.XX.",".XXX.....XXX.","..XXXXXXXXX..","....XXXXX....","............."];
+function smiley(){ // 表情は1種類のみ・固定（まばたき無し、位置・大きさ固定）
+  const b=scrBox;rect(b.x,b.y,b.w,b.h,'#000');
+  const cell=12,ox=Math.round(b.x+b.w/2-6.5*cell),oy=Math.round(b.y+b.h/2-6.5*cell)+6;
+  FACE.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='X')rect(ox+i*cell,oy+j*cell,cell,cell,Y);}));
+}
+function noise(t){
+  const b=scrBox,cw=Math.ceil(b.w/3),ch=Math.ceil(b.h/3);let seed=(Math.round(t*FPS)+1)*7919;
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){seed=(seed*1103515245+12345)&0x7fffffff;const v=(seed>>16)&255;rect(b.x+x*3,b.y+y*3,3,3,`rgb(${v},${v},${v})`);}
+  rect(b.x,b.y+(t*600)%b.h,b.w,14,'rgba(255,255,255,.35)');
+}
+function boot(t){
+  const b=scrBox,u=t-T.boot,cx=b.x+b.w/2,cy=b.y+b.h/2;rect(b.x,b.y,b.w,b.h,'#000');
+  s.textAlign='center';s.textBaseline='middle';s.fillStyle=Y;s.font='bold 34px monospace';
+  const s1='GAMING MOOD',n=Math.min(s1.length,Math.floor(u*14));s.fillText(s1.slice(0,n),cx,cy-26);
+  if(u>0.9){s.font='22px monospace';s.fillText('-SYSTEM BOOT-',cx,cy+18);}
+  if(u>1.1){const w=clamp((u-1.1)/0.8,0,1);rect(cx-80,cy+52,160,12,'#3a2f00');rect(cx-80,cy+52,160*w,12,Y);}
+}
+function game(t){
+  const b=scrBox,u=t-T.game,K=2; // 144x110相当のドット絵を2倍で描く
+  const g=(x,y,w,h,c)=>rect(b.x+x*K,b.y+y*K,w*K,h*K,c);const CW=b.w/K,CH=b.h/K;
+  g(0,0,CW,CH,'#0b1640');
+  for(let i=0;i<14;i++){const sx=((i*37-u*8)%CW+CW)%CW;g(sx,(i*23)%50+8,1,1,'#fff');}
+  const hx=((-u*20)%60+60)%60;for(let i=-1;i<4;i++){g(hx+i*60,CH-44,40,14,'#1d3a7a');g(hx+i*60+10,CH-52,20,8,'#1d3a7a');}
+  const GY=CH-28;g(0,GY,CW,28,'#2b8a3e');const gx=((-u*60)%12+12)%12;for(let i=-1;i<14;i++)g(gx+i*12,GY,6,3,'#51cf66');
+  const P=1.6,ph=u%P,ox=CW-((ph/P)*(CW+30))+10;g(ox,GY-12,10,12,'#e03131');g(ox+2,GY-14,6,2,'#ff8787');
+  const jx=34,dist=ox-jx;let jy=0;if(dist<26&&dist>-14){jy=Math.sin((26-dist)/40*Math.PI)*26;}
+  const by=GY-14-jy,leg=((u*10|0)%2);
+  g(jx,by,10,10,Y);g(jx+6,by+2,2,2,'#000');g(jx+(leg?1:5),by+10,3,4,Y);g(jx+(leg?6:2),by+10,3,4,Y);
+  const coinX=CW-((u*60)%(CW+40))+20;g(coinX,46+Math.sin(u*6)*2,5,5,'#fcc419');
+  s.fillStyle='#fff';s.font='bold 18px monospace';s.textAlign='left';s.textBaseline='top';
+  s.fillText('SCORE '+String(Math.floor(u*130)).padStart(5,'0'),b.x+14,b.y+10);s.textAlign='right';s.fillText('1UP',b.x+b.w-14,b.y+10);
+}
+function screenLayer(t){
+  s.clearRect(0,0,HEAD.w,HEAD.h);
+  if(t<T.noise)smiley();else if(t<T.boot)noise(t);else if(t<T.noise2)boot(t);else if(t<T.game)noise(t);else game(t);
+  // ガラスの質感（走査線・周辺減光）
+  const b=scrBox;for(let y=b.y;y<b.y+b.h;y+=4)rect(b.x,y,b.w,1,'rgba(0,0,0,.18)');
+  const gr=s.createRadialGradient(b.x+b.w/2,b.y+b.h/2,b.w*.3,b.x+b.w/2,b.y+b.h/2,b.w*.62);
+  gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'rgba(0,0,0,.5)');s.fillStyle=gr;s.fillRect(b.x,b.y,b.w,b.h);
+  s.globalCompositeOperation='destination-in';s.drawImage(mask,0,0);s.globalCompositeOperation='source-over';
+}
+// ---- 頭パーツ（素材のモニター＋画面）----
+const hc=document.createElement('canvas');hc.width=HEAD.w;hc.height=HEAD.h;const h=hc.getContext('2d');
+
+function bodyIndex(t){ // 0..30（15=ポケット、30=両手持ち）
+  if(t<T.tr1)return 0;
+  if(t<T.tr1+T.tr1d)return Math.round(ease((t-T.tr1)/T.tr1d)*15);
+  if(t<T.tr2)return 15;
+  if(t<T.tr2+T.tr2d)return 15+Math.round(ease((t-T.tr2)/T.tr2d)*15);
+  return 30;
+}
+window.draw=(t)=>{
+  // 体の動き（素材座標）
+  let sy=1+Math.sin(t*2*Math.PI/2.4)*0.005,rot=0,ty=0;
+  if(t>T.game){const g=t-T.game,a=clamp(g/0.6,0,1);rot=Math.sin(g*2*Math.PI/1.1)*0.9*a;ty=-Math.abs(Math.sin(g*2*Math.PI/0.55))*6*a;}
+  let tilt=0;
+  if(t<T.tr1+0.4){tilt=-2.5*ease(clamp((t-0.2)/0.7,0,1))*(1-ease(clamp((t-T.tr1+0.2)/0.6,0,1)));}
+  if(t>T.game)tilt=Math.sin((t-T.game)*2*Math.PI/2.2)*1.0*clamp((t-T.game)/0.6,0,1);
+  // 頭パーツ合成
+  screenLayer(t);h.clearRect(0,0,HEAD.w,HEAD.h);h.drawImage(idle,-HEAD.x,-HEAD.y);h.drawImage(sc,0,0);
+  // 出力
+  o.setTransform(1,0,0,1,0,0);o.fillStyle='#fff';o.fillRect(0,0,1080,1920);
+  o.setTransform(SC,0,0,SC,-SRC_X*SC,0);
+  o.translate(603,1608);o.rotate(rot*Math.PI/180);o.scale(1,sy);o.translate(-603,-1608+ty);
+  o.drawImage(body[bodyIndex(t)],0,0);
+  o.fillStyle='#fff';o.fillRect(HEAD.x,HEAD.y,HEAD.w,HEAD.h); // 元の頭を消す（ずれた二重線防止）
+  o.save();o.translate(PIV.x,PIV.y);o.rotate(tilt*Math.PI/180);o.translate(-PIV.x,-PIV.y);
+  o.drawImage(hc,HEAD.x,HEAD.y);o.restore();
+  return bodyIndex(t);
+};
+window.NF=NF;window.FPS=FPS;
+</script></body>

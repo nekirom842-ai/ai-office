@@ -1,0 +1,17 @@
+object: NekiRobo
+triangles total: 27582  (PC main target <= ~30000; Quest later by decimation)
+  head: 4240
+  neck: 1444
+  jacket: 2306
+  sleeves: 2004
+  forearms: 3344
+  hands: 5728
+  pants: 2292
+  shoes: 2960
+  stripes: 3264
+vertices: 14358
+materials: 2 (NekiRobo_Body, NekiRobo_Face)
+face atlas: face_atlas_v2.png 1024x512, glass 330 x 250 mm (design size), head scale 0.8
+expressions: 0=normal, 1=bad, 2=ok, 3=fever, 4=fumble, 5=poison, 6=damage, 7=battle
+size W x D x H (m): 1.820 x 0.404 x 1.700
+blender: 5.2.5 LTS

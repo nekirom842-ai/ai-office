@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><body style="margin:0;background:#fff">
+<canvas id="c"></canvas>
+<script>
+const im=new Image();
+im.onload=()=>{const c=document.getElementById('c');c.width=im.width;c.height=im.height;const g=c.getContext('2d');g.drawImage(im,0,0);
+g.font='14px sans-serif';
+for(let x=0;x<im.width;x+=50){g.strokeStyle=x%100?'rgba(255,0,0,.35)':'rgba(255,0,0,.8)';g.beginPath();g.moveTo(x,0);g.lineTo(x,im.height);g.stroke();if(x%100==0){g.fillStyle='red';for(let y=20;y<im.height;y+=200)g.fillText(x,x+2,y);}}
+for(let y=0;y<im.height;y+=50){g.strokeStyle=y%100?'rgba(0,0,255,.35)':'rgba(0,0,255,.8)';g.beginPath();g.moveTo(0,y);g.lineTo(im.width,y);g.stroke();if(y%100==0){g.fillStyle='blue';for(let x=5;x<im.width;x+=200)g.fillText(y,x,y-2);}}
+document.title=im.width+'x'+im.height;};
+im.src='/work/0A468713-757B-468E-894C-6DC9FFD5B06D-photo-27897354-7BEE-4A94-AA54-BAA7AEF22F3A.jpg';
+</script></body></html>

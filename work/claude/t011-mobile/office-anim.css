@@ -1,0 +1,74 @@
+/* ==T011 office-anim CSS begin== 部署カードの状態連動アニメ（CSS＋インラインSVGのみ） */
+  .stg{display:block;width:100%;height:64px;margin-top:10px;overflow:visible}
+  .stg+.desk{margin-top:0}
+  .stg .ch,.stg .head,.stg .blinker,.stg .icon,.stg .arm,.stg .ck,.stg .steam,.stg .mag,.stg .q,.stg .ok,.stg .newsheet,.stg .led{transform-box:fill-box;transform-origin:center}
+  .stg .arm{transform-origin:50% 0}
+  .stg .blades{transform-box:view-box;transform-origin:114px 48px}
+  .stg .ch.fuwa{transform-origin:50% 100%}
+  .dept{transition:border-color .3s,box-shadow .3s}
+  .dept[data-state=attention]{border-color:var(--warn);box-shadow:inset 0 0 0 1px var(--warn)}
+  .dept[data-state=stopped] .stg{filter:grayscale(1);opacity:.45}
+  .dept[data-state=stopped] .scr-on{opacity:.12}
+  .dept[data-state=stopped] .head{transform:translateY(2px)}
+  .dept[data-state=stopped] .ch.fuwa{transform:translateY(2px) scale(1,.97)}
+  .dept[data-state=stopped] .steam{opacity:0}
+  .stg .steam{opacity:.45}
+  .stg .q,.stg .ok,.stg .newsheet{opacity:0}
+  .dept[data-state=attention] .q{opacity:1;animation:t11-q 1.5s ease-in-out infinite}
+  .dept[data-state=done] .ok{opacity:.75}
+  .prog{height:3px;margin-top:4px;border-radius:2px;background:#0d1220;overflow:hidden;opacity:0;transition:opacity .3s}
+  .prog i{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left center;transform:scaleX(var(--p,0));transition:transform .6s}
+  .prog.indet i{transform:scaleX(.3);animation:t11-indet 1.8s linear infinite}
+  .dept[data-state=working] .prog{opacity:1}
+  .badge.st-working{border-color:var(--accent);color:var(--accent)}
+  .badge.st-done{border-color:var(--ok);color:var(--ok)}
+  .badge.st-attention{border-color:var(--warn);color:var(--warn);font-weight:700}
+  .badge.st-stopped{color:var(--muted)}
+  /* 待機中（と作業中・要確認・完了）：呼吸＋まばたき */
+  .dept:not([data-state=stopped]) .ch{animation:t11-breathe 4s ease-in-out infinite}
+  .dept:not([data-state=stopped]) .ch.fuwa{animation-name:t11-breatheF;animation-duration:4.5s}
+  .dept:not([data-state=stopped]) .blinker{animation:t11-blink 6s infinite}
+  /* 作業中：タイピング＋アイコン動作＋小物 */
+  .dept[data-state=working] .arm-l{animation:t11-type .4s ease-in-out infinite alternate}
+  .dept[data-state=working] .arm-r{animation:t11-type .4s ease-in-out -.2s infinite alternate}
+  .dept[data-state=working] .ic-claude{animation:t11-spin 8s linear infinite}
+  .dept[data-state=working] .ic-gem{animation:t11-pulse 1.6s ease-in-out infinite}
+  .dept[data-state=working] .ic-chip .led{animation:t11-led 1s steps(2) infinite}
+  .dept[data-state=working] .steam{animation:t11-steam 2.2s ease-out infinite}
+  .dept[data-state=working] .steam.s2{animation-delay:-1.1s}
+  .dept[data-state=working] .mag{animation:t11-scan 2.6s ease-in-out infinite}
+  .dept[data-state=working] .blades{animation:t11-spin .9s linear infinite}
+  .dept[data-state=working] .ck{animation:t11-check 3.6s ease-in-out infinite both}
+  .dept[data-state=working] .ck2{animation-delay:.6s}
+  .dept[data-state=working] .ck3{animation-delay:1.2s}
+  /* 完了：状態が変わった瞬間だけ1回（両手上げ＋✓ポン） */
+  .dept.celebrate .arm-l{animation:t11-upL 2.4s ease-in-out 1}
+  .dept.celebrate .arm-r{animation:t11-upR 2.4s ease-in-out 1}
+  .dept.celebrate .ok{animation:t11-pop .7s ease-out 1 both}
+  .dept.celebrate .newsheet{animation:t11-drop .9s ease-out 1 both}
+  /* タブ非表示・オフィスタブ以外の時は停止 */
+  body.anim-off .stg,body.anim-off .stg *,body.anim-off .prog i{animation-play-state:paused!important}
+  @keyframes t11-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+  @keyframes t11-breatheF{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.97)}}
+  @keyframes t11-blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+  @keyframes t11-type{from{transform:translateY(0)}to{transform:translateY(-2.5px)}}
+  @keyframes t11-spin{to{transform:rotate(360deg)}}
+  @keyframes t11-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.8}}
+  @keyframes t11-led{50%{opacity:.15}}
+  @keyframes t11-q{0%,100%{opacity:1}50%{opacity:.25}}
+  @keyframes t11-pop{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.35)}100%{opacity:1;transform:scale(1)}}
+  @keyframes t11-upL{0%,100%{transform:rotate(0)}20%,80%{transform:rotate(155deg)}}
+  @keyframes t11-upR{0%,100%{transform:rotate(0)}20%,80%{transform:rotate(-155deg)}}
+  @keyframes t11-steam{0%{transform:translateY(3px);opacity:0}40%{opacity:.7}100%{transform:translateY(-4px);opacity:0}}
+  @keyframes t11-scan{0%,100%{transform:translateX(-5px)}50%{transform:translateX(6px)}}
+  @keyframes t11-check{0%,10%{opacity:0}25%,85%{opacity:1}100%{opacity:0}}
+  @keyframes t11-drop{0%{transform:translateY(-16px);opacity:0}60%{transform:translateY(1px);opacity:1}100%{transform:translateY(0);opacity:1}}
+  @keyframes t11-indet{from{transform:translateX(-30%) scaleX(.3)}to{transform:translateX(100%) scaleX(.3)}}
+  @media (max-width:600px){.stg{height:48px;margin-top:8px}}
+  /* reduced motion：動きを全部止め、状態ごとの静止ポーズ（要確認＝？常時、完了＝✓）だけ残す */
+  @media (prefers-reduced-motion:reduce){
+    .stg,.stg *,.prog i{animation:none!important;transition:none!important}
+    .dept{transition:none}
+    .dept[data-state=attention] .q,.dept[data-state=done] .ok{opacity:1}
+  }
+/* ==T011 office-anim CSS end== */

@@ -1,0 +1,58 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>build</title></head>
+<body style="margin:0;background:#fff">
+<div id="out"></div>
+<script>
+// T047 ビルダー（Playwright内で実行）。A=正面絵（T046パーツ再利用）、B=コントローラー持ち絵（ここで背景抜き）
+const B_SRC='/work/37A87ACF-04B4-4452-B81C-0B28DE2E1729-photo-A50C8D67-40E6-47B3-82F0-28A88065746C.jpg';
+const A_PARTS={head:[370,130],armL:[185,1150],armR:[859,1150],torso:[0,514]};
+const A_FILES={head:'monitor',armL:'arm_left',armR:'arm_right',torso:'torso'};
+// コントローラー＋右手（向かって左）の切り抜き多角形（B座標）
+const P_POLY=[[60,1060],[230,1026],[338,1028],[342,1086],[452,1090],[464,1180],[398,1196],[332,1266],[200,1264],[60,1228]];
+// 指パッチ（B座標の矩形）: 左手親指（スティック上）・右手指（十字キー付近）
+const FINGERS={fL:[282,1030,352,1092],fR:[424,1076,498,1142]};
+const B_SCREEN={x:388,y:168,w:336,h:285,r:40};
+
+function load(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src;});}
+function cut(srcCanvas,box,maskFn){const [x0,y0,x1,y1]=box,w=x1-x0,h=y1-y0;const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  g.drawImage(srcCanvas,x0,y0,w,h,0,0,w,h);if(maskFn){const id=g.getImageData(0,0,w,h),d=id.data;for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!maskFn(x+x0,y+y0))d[(y*w+x)*4+3]=0;}g.putImageData(id,0,0);}return c;}
+function inPoly(x,y,P){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [xi,yi]=P[i],[xj,yj]=P[j];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))c=!c;}return c;}
+
+(async()=>{
+  const im=await load(B_SRC);const W=im.width,H=im.height;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0);
+  const id=g.getImageData(0,0,W,H),d=id.data;
+  const bg=new Uint8Array(W*H);
+  const isW=i=>{const r=d[i*4],gg=d[i*4+1],b=d[i*4+2];const mn=Math.min(r,gg,b),mx=Math.max(r,gg,b);return mn>=228&&mx-mn<22;};
+  const st=[];for(let x=0;x<W;x++){st.push(x,(H-1)*W+x);}for(let y=0;y<H;y++){st.push(y*W,y*W+W-1);}
+  for(let y=500;y<680;y++)for(let x=820;x<900;x++)st.push(y*W+x); // ケーブルとモニターの間の白い隙間
+  while(st.length){const p=st.pop();if(bg[p]||!isW(p))continue;bg[p]=1;const x=p%W,y=(p/W)|0;
+    if(x>0)st.push(p-1);if(x<W-1)st.push(p+1);if(y>0)st.push(p-W);if(y<H-1)st.push(p+W);}
+  const near=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const p=y*W+x;if(bg[p])continue;
+    let n=0;for(let dy=-2;dy<=2&&!n;dy++)for(let dx=-2;dx<=2;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<W&&yy<H&&bg[yy*W+xx]){n=1;break;}}near[p]=n;}
+  for(let p=0;p<W*H;p++){const i=p*4;
+    if(bg[p]){d[i+3]=0;continue;}
+    if(near[p]){const mn=Math.min(d[i],d[i+1],d[i+2]);let a=(255-mn)/(255-150);a=Math.max(0,Math.min(1,a));
+      if(a<1&&a>0){for(let k=0;k<3;k++)d[i+k]=Math.max(0,Math.min(255,(d[i+k]-255*(1-a))/a));}
+      d[i+3]=Math.round(a*255);}}
+  g.putImageData(id,0,0);
+  // 不透明範囲（Bの下端を知るため）
+  let bottom=0;for(let y=H-1;y>0&&!bottom;y--){for(let x=0;x<W;x+=2){if(d[(y*W+x)*4+3]>0){bottom=y;break;}}}
+  const Bfull=cut(c,[0,0,W,Math.min(H,bottom+4)]);
+  // P（コントローラー＋手）: 多角形内。ジャージ（黒）が混ざる上端部分は明るい画素（指）だけ残す
+  let px0=1e9,py0=1e9,px1=0,py1=0;for(const [x,y] of P_POLY){px0=Math.min(px0,x);py0=Math.min(py0,y);px1=Math.max(px1,x);py1=Math.max(py1,y);}
+  const P=cut(c,[px0,py0,px1,py1],(x,y)=>{if(!inPoly(x,y,P_POLY))return false;
+    if(y<1084&&x>226){const i=(y*W+x)*4;const mn=Math.min(d[i],d[i+1],d[i+2]);if(mn<80&&!(x>300&&x<342&&y>1060))return false;}return true;});
+  const parts={B:{c:Bfull,x:0,y:0},P:{c:P,x:px0,y:py0}};
+  for(const k in FINGERS){const b=FINGERS[k];parts[k]={c:cut(c,b,(x,y)=>{const i=(y*W+x)*4;return Math.min(d[i],d[i+1],d[i+2])>70;}),x:b[0],y:b[1]};}
+  const urls={};for(const k in parts)urls[k]=parts[k].c.toDataURL('image/webp',0.9);
+  // Aパーツ（T046）を読み込んで webp 化
+  for(const k in A_FILES){const a=await load(`/work/t046-parts/${A_FILES[k]}.png`);const cc=document.createElement('canvas');cc.width=a.width;cc.height=a.height;cc.getContext('2d').drawImage(a,0,0);
+    urls[k]=cc.toDataURL('image/webp',0.92);parts[k]={c:cc,x:A_PARTS[k][0],y:A_PARTS[k][1]};}
+  let tpl=await (await fetch('/work/claude/t047/motion-src.html?'+Date.now())).text();
+  for(const k in parts){tpl=tpl.split(`__${k}__`).join(urls[k]).split(`__${k}_x__`).join(parts[k].x).split(`__${k}_y__`).join(parts[k].y);}
+  tpl=tpl.replace('__META__',JSON.stringify({P:{x:px0,y:py0,w:px1-px0,h:py1-py0},BS:B_SCREEN,Bh:Bfull.height}));
+  window.finalHTML=tpl;window.parts=parts;window.sizes=Object.fromEntries(Object.entries(urls).map(([k,v])=>[k,v.length]));
+  document.title='ready';
+})();
+</script></body></html>

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>T023 mockup（T028修正版）</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Yu Gothic UI","Meiryo",sans-serif;background:#e9ecef;width:1600px;padding:24px;color:#222}
+h1.cap{font-size:22px;margin-bottom:6px}
+p.sub{font-size:13px;color:#555;margin-bottom:16px;line-height:1.6}
+.row{display:flex;gap:24px;align-items:flex-start}
+.frame{background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.15);overflow:hidden}
+.label{background:#343a40;color:#fff;font-size:13px;padding:6px 12px}
+.label b{color:#ffd43b}
+.pc{width:1000px}.sp{width:360px}
+.hdr{background:#2f4858;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center}
+.hdr .logo{font-size:22px;font-weight:bold}.hdr nav{font-size:13px;opacity:.9}.hdr nav span{margin-left:16px}
+.tabs{display:flex;gap:8px;padding:14px 20px 0;border-bottom:2px solid #dee2e6;flex-wrap:nowrap}
+.tab{padding:8px 16px;border-radius:8px 8px 0 0;font-size:14px;background:#f1f3f5;color:#495057;border:1px solid #dee2e6;border-bottom:none;white-space:nowrap}
+.tab.on{background:#fff;font-weight:bold;position:relative;top:2px}
+.tab .n{font-size:11px;color:#868e96;margin-left:4px}
+.tab.ext{background:#fff;color:#1864ab;border-style:dashed}
+.tab.ext::after{content:" ↗";font-size:11px}
+.m{border-top:4px solid #e8590c}.a{border-top:4px solid #1c7ed6}
+.tab.on.all{border-top:4px solid #2f4858}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;font-size:13px;color:#495057;background:#f8f9fa}
+.bar select,.pill{font-size:12px;padding:3px 8px;border:1px solid #ced4da;border-radius:14px;background:#fff;margin-left:6px}
+.pill.on{background:#2f4858;color:#fff;border-color:#2f4858}
+.body{display:flex;gap:20px;padding:16px 20px}
+.grid{flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{border:1px solid #e9ecef;border-radius:8px;overflow:hidden;font-size:13px}
+.thumb{height:90px;position:relative}
+.badge{position:absolute;left:8px;top:8px;font-size:11px;color:#fff;padding:2px 8px;border-radius:10px;font-weight:bold}
+.bm{background:#e8590c}.ba{background:#1c7ed6}
+.card .t{padding:8px 10px 2px;font-weight:bold;line-height:1.4}
+.card .meta{padding:2px 10px 10px;color:#868e96;font-size:11px}
+.side{width:220px;font-size:13px}
+.box{border:1px solid #dee2e6;border-radius:8px;padding:10px;margin-bottom:12px}
+.box h4{font-size:13px;margin-bottom:6px;border-left:4px solid #2f4858;padding-left:6px}
+.box li{list-style:none;padding:3px 0;display:flex;justify-content:space-between}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.crumb{font-size:12px;color:#868e96;padding:10px 20px 0}
+.ahead{padding:6px 20px 0}.ahead h2{font-size:20px;color:#1c7ed6}.ahead p{font-size:12px;color:#555;margin-top:4px}
+.list .item{display:flex;gap:12px;border-bottom:1px solid #f1f3f5;padding:10px 0;font-size:13px}
+.list .sq{width:110px;height:62px;border-radius:6px;flex-shrink:0}
+.list .t{font-weight:bold}.list .meta{color:#868e96;font-size:11px;margin-top:4px}
+.note{background:#fff9db;border:1px dashed #f08c00;border-radius:6px;font-size:12px;padding:8px 10px;margin:0;color:#5c3c00;line-height:1.6}
+.arrow{color:#e03131;font-weight:bold}
+.sp .tabs{padding:10px 8px 0;gap:4px;overflow-x:auto}.sp .tab{padding:6px 9px;font-size:12px}
+.sp .grid{grid-template-columns:1fr}.sp .body{padding:10px}
+.sp .card{display:flex}.sp .thumb{width:100px;height:72px;flex-shrink:0}
+.g1{background:linear-gradient(135deg,#ffd8a8,#ffa94d)}.g2{background:linear-gradient(135deg,#a5d8ff,#4dabf7)}
+.g4{background:linear-gradient(135deg,#dee2e6,#adb5bd)}
+.intro{padding:16px 20px;font-size:13px;line-height:1.8}
+.intro h2{font-size:18px;color:#2f4858;margin-bottom:8px}
+.ph{background:#fff3bf;padding:0 3px;border-radius:3px;font-family:Consolas,monospace;font-size:12px}
+</style></head><body>
+<h1 class="cap">ねきログ レイアウト案（T023 修正版・T028）— 書き手は「森田さん／AI」の2分類、外部リンク・サイト紹介タブ追加</h1>
+<p class="sub">※イメージです。実サイトは未変更。色・記事名・件数はダミー。黄色の表示（<span class="ph">要確認</span>）は実際のURLが未確認のプレースホルダです。<br>
+書き手は専用分類「書き手」（森田さん／AI）で管理。タブ＝分類一覧・外部リンク・サイト紹介ページへのリンク。並べ替え＝URLの ?orderby / ?order（JavaScriptなしで動作）。</p>
+
+<div class="row">
+<!-- ① PC TOP -->
+<div class="frame pc">
+ <div class="label">① PC：トップページ（「すべて」選択中） <b>https://nekilog.hiho.jp/</b> <span class="ph">要確認</span></div>
+ <div class="hdr"><div class="logo">ねきログ</div><nav><span>ホーム</span><span>サイト紹介</span><span>カテゴリ ▾</span><span>🔍</span></nav></div>
+ <div class="tabs">
+  <div class="tab on all">すべて<span class="n">103</span></div>
+  <div class="tab m">✍ 森田さん<span class="n">62</span></div>
+  <div class="tab a">🤖 AI<span class="n">41</span></div>
+  <div class="tab">📖 サイト紹介 ▾</div>
+  <div class="tab ext">▶ YouTube</div>
+  <div class="tab ext">𝕏 X</div>
+ </div>
+ <div class="bar"><div>並べ替え：<span class="pill on">新しい順</span><span class="pill">古い順</span><span class="pill">タイトル順</span><span class="pill">更新順</span></div>
+  <div>カテゴリ：<select><option>すべて ▾</option></select></div></div>
+ <div class="body">
+  <div class="grid">
+   <div class="card"><div class="thumb g1"><span class="badge bm">✍ 森田</span></div><div class="t">週末に作業部屋を片づけた話</div><div class="meta">2026/12/12 ・ 日記</div></div>
+   <div class="card"><div class="thumb g2"><span class="badge ba">🤖 AI</span></div><div class="t">AIが調べた「省電力PC」の選び方</div><div class="meta">2026/12/11 ・ PC・ガジェット</div></div>
+   <div class="card"><div class="thumb g1"><span class="badge bm">✍ 森田</span></div><div class="t">近所の定食屋が最高だった</div><div class="meta">2026/12/08 ・ 日記</div></div>
+   <div class="card"><div class="thumb g2"><span class="badge ba">🤖 AI</span></div><div class="t">AIオフィス週報 第12号</div><div class="meta">2026/12/09 ・ AIオフィス</div></div>
+   <div class="card"><div class="thumb g1"><span class="badge bm">✍ 森田</span></div><div class="t">ブログ1年目を振り返って</div><div class="meta">2026/12/05 ・ ブログ運営</div></div>
+   <div class="card"><div class="thumb g2"><span class="badge ba">🤖 AI</span></div><div class="t">AIと一緒に作った家計簿テンプレ</div><div class="meta">2026/12/07 ・ 便利ツール</div></div>
+  </div>
+  <div class="side">
+   <div class="box"><h4>書き手で選ぶ</h4><ul>
+    <li><span><span class="dot" style="background:#e8590c"></span>森田さん</span><span>62</span></li>
+    <li><span><span class="dot" style="background:#1c7ed6"></span>AI</span><span>41</span></li></ul></div>
+   <div class="box"><h4>サイトについて</h4><ul>
+    <li>ねきログ 紹介 <span class="ph">要確認</span></li>
+    <li>ねきログAI（仮） 紹介 <span class="ph">要確認</span></li></ul></div>
+   <div class="box"><h4>森田さんのSNS</h4><ul>
+    <li>YouTube <span class="ph">URL要確認</span></li>
+    <li>X <span class="ph">URL要確認</span></li></ul></div>
+   <div class="box"><h4>カテゴリ</h4><ul><li>日記<span>40</span></li><li>PC・ガジェット<span>31</span></li><li>AIオフィス<span>22</span></li><li>ブログ運営<span>18</span></li></ul></div>
+  </div>
+ </div>
+</div>
+
+<!-- ② PC AI archive -->
+<div class="frame pc">
+ <div class="label">② PC：「🤖 AI」タブ → 「古い順」クリック後 <b>https://nekilog.hiho.jp/writer/ai/?orderby=date&amp;order=ASC</b> <span class="ph">要確認</span></div>
+ <div class="hdr"><div class="logo">ねきログ</div><nav><span>ホーム</span><span>サイト紹介</span><span>カテゴリ ▾</span><span>🔍</span></nav></div>
+ <div class="tabs">
+  <div class="tab">すべて<span class="n">103</span></div>
+  <div class="tab m">✍ 森田さん<span class="n">62</span></div>
+  <div class="tab on a">🤖 AI<span class="n">41</span></div>
+  <div class="tab">📖 サイト紹介 ▾</div>
+  <div class="tab ext">▶ YouTube</div>
+  <div class="tab ext">𝕏 X</div>
+ </div>
+ <div class="crumb">ホーム ＞ 書き手 ＞ AI</div>
+ <div class="ahead"><h2>🤖 AIが書いた記事（41件）</h2><p>AIオフィスのAIが執筆し、森田さんが確認して公開した記事です。</p></div>
+ <div class="bar"><div>並べ替え：<span class="pill">新しい順</span><span class="pill on">古い順 ✓</span><span class="pill">タイトル順</span><span class="pill">更新順</span></div>
+  <div>カテゴリで更に絞る：<select><option>PC・ガジェット ▾</option></select> <span class="arrow">→ /writer/ai/?category_name=pc</span></div></div>
+ <div class="body"><div class="list" style="flex:1">
+  <div class="item"><div class="sq g2"></div><div><div class="t">はじめまして、AIオフィスです</div><div class="meta">2025/12/20 ・ AIオフィス ・ <span style="color:#1c7ed6">🤖 AI</span></div></div></div>
+  <div class="item"><div class="sq g2"></div><div><div class="t">AIが比較：無料で使える画像編集ソフト5選</div><div class="meta">2026/01/05 ・ 便利ツール ・ <span style="color:#1c7ed6">🤖 AI</span></div></div></div>
+  <div class="item"><div class="sq g2"></div><div><div class="t">GPU選びの基礎知識をAIがまとめました</div><div class="meta">2026/01/18 ・ PC・ガジェット ・ <span style="color:#1c7ed6">🤖 AI</span></div></div></div>
+  <div class="item"><div class="sq g2"></div><div><div class="t">AIオフィス週報 第1号</div><div class="meta">2026/02/01 ・ AIオフィス ・ <span style="color:#1c7ed6">🤖 AI</span></div></div></div>
+ </div>
+ <div class="side"><div class="note">動作メモ<br>・タブ＝分類ページへのリンク<br>・並べ替え＝URLに ?orderby=date&amp;order=ASC を付けるだけ<br>・カテゴリ選択でAND絞り込み<br>・選択中は ✓ と色で表示</div></div>
+ </div>
+</div>
+</div>
+
+<div class="row" style="margin-top:24px">
+<!-- ③ SP -->
+<div class="frame sp">
+ <div class="label">③ スマホ：トップ（タブは横スクロール）</div>
+ <div class="hdr"><div class="logo" style="font-size:18px">ねきログ</div><nav>☰</nav></div>
+ <div class="tabs"><div class="tab on all">すべて</div><div class="tab m">✍森田</div><div class="tab a">🤖AI</div><div class="tab">📖紹介</div><div class="tab ext">▶YouTube</div><div class="tab ext">𝕏X</div></div>
+ <div class="bar" style="padding:8px 10px">並べ替え <select><option>新しい順 ▾</option></select></div>
+ <div class="body"><div class="grid">
+  <div class="card"><div class="thumb g1"><span class="badge bm">森田</span></div><div><div class="t">週末に作業部屋を片づけた話</div><div class="meta">12/12 ・ 日記</div></div></div>
+  <div class="card"><div class="thumb g2"><span class="badge ba">AI</span></div><div><div class="t">AIが調べた「省電力PC」の選び方</div><div class="meta">12/11 ・ PC</div></div></div>
+  <div class="card"><div class="thumb g2"><span class="badge ba">AI</span></div><div><div class="t">AIオフィス週報 第12号</div><div class="meta">12/09 ・ AIオフィス</div></div></div>
+ </div></div>
+</div>
+
+<!-- ④ 紹介ページ案 -->
+<div class="frame pc">
+ <div class="label">④ PC：「📖 サイト紹介」タブ → 紹介ページ（案） <b>/about/</b> <span class="ph">URL要確認</span></div>
+ <div class="hdr"><div class="logo">ねきログ</div><nav><span>ホーム</span><span>サイト紹介</span><span>カテゴリ ▾</span><span>🔍</span></nav></div>
+ <div class="tabs">
+  <div class="tab">すべて<span class="n">103</span></div>
+  <div class="tab m">✍ 森田さん<span class="n">62</span></div>
+  <div class="tab a">🤖 AI<span class="n">41</span></div>
+  <div class="tab on">📖 サイト紹介 ▾</div>
+  <div class="tab ext">▶ YouTube</div>
+  <div class="tab ext">𝕏 X</div>
+ </div>
+ <div class="intro" style="display:flex;gap:20px">
+  <div style="flex:1">
+   <h2>ねきログ</h2>
+   <p>森田さんが日々の暮らし・PC・ブログ運営について書いているブログです。<br>（紹介文は森田さんが確定させる：<span class="ph">要確認</span>）</p>
+   <p style="margin-top:10px"><a href="#">→ ねきログの詳しい紹介ページ</a> <span class="ph">URL要確認</span></p>
+  </div>
+  <div style="flex:1;border-left:1px solid #dee2e6;padding-left:20px">
+   <h2>ねきログAI（仮）</h2>
+   <p>AIオフィスのAIが記事を下書きし、森田さんが指示・事実確認・公開判断をするしくみの紹介です。<br>（名称は仮。紹介文は要確認：<span class="ph">要確認</span>）</p>
+   <p style="margin-top:10px"><a href="#">→ ねきログAIの詳しい紹介ページ</a> <span class="ph">URL要確認</span></p>
+  </div>
+ </div>
+</div>
+</div>
+
+<!-- 凡例・URL早見表 -->
+<div class="frame" style="width:1600px;margin-top:24px;padding:14px 20px;font-size:13px;line-height:1.8">
+ <b>色・バッジのルール（2分類）</b>
+ <div style="margin-top:6px">
+  <span class="badge bm" style="position:static">✍ 森田さん</span>　本文の大部分を森田さんが書いた（最後に自分の言葉で書き直した）<br>
+  <span class="badge ba" style="position:static">🤖 AI</span>　本文の大部分をAIが書いた（森田さんは指示・事実確認・公開判断）
+ </div>
+ <hr style="margin:12px 0;border:none;border-top:1px solid #dee2e6">
+ <b>URL 早見表</b>　（<span class="ph">要確認</span> は実URLが未確認の仮の値）<br>
+ /writer/morita/ … 森田さんの記事　／writer/ai/ … AIの記事<br>
+ ?orderby=date&amp;order=ASC … 古い順　／ ?orderby=title&amp;order=ASC … タイトル順　／ ?orderby=modified … 更新順<br>
+ YouTube … <span class="ph">https://www.youtube.com/（チャンネルURLを要確認）</span><br>
+ X … <span class="ph">https://x.com/（アカウントURLを要確認）</span><br>
+ ねきログ紹介 … <span class="ph">/about/（要確認）</span>　／　ねきログAI（仮）紹介 … <span class="ph">/about-ai/（要確認）</span>
+</div>
+</body></html>

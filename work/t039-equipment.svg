@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  T039 接続ツールの設備アイコン素材案（開発部 クララ・案）
+  - 公式ロゴ・ブランドマークは使っていない。一般的な図形（カレンダー・ペンタブ・棒グラフ＋拡大鏡）で描いた独自アイコン。
+  - 配色はダッシュボードの既存パレット（--panel #171f30 / --line #2a3752 / --accent #ffd23f / --ok #3ddc84 / --muted #93a1bb）。
+  - 切り出し方: 各 <g id="..."> を個別に抜き出し、viewBox="0 0 120 90" のSVGとして使う。
+  - 3設備:
+      equip-calendar-board  … 社長室スケジュールボード（Googleカレンダー接続の表示先）
+      equip-canva-desk      … デザイン機材（Canva接続の表示先）
+      equip-vidiq-analytics … 調査部分析ツール（vidIQ接続の表示先）
+  - 状態表示: status-connected-* は接続済み（緑の丸＋チェック）。未接続版は作っていない。
+    未接続にする場合は同じ位置（右上 cx=108 cy=4）の円を灰色 #5b6780 にし、チェックを外す（設計書 work/t039-design.md 参照）。
+    文字ラベル（「接続済み」など）はSVGに入れず、画面側のHTMLで表示する。
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 110" width="400" height="110" role="img" aria-label="接続ツールの設備アイコン案">
+  <defs>
+    <style>
+      .frame { fill:#171f30; stroke:#2a3752; stroke-width:2; }
+      .ink   { fill:#e8edf7; }
+      .mut   { fill:#93a1bb; }
+      .acc   { fill:#ffd23f; }
+      .ok    { fill:#3ddc84; }
+      .off   { fill:#5b6780; }
+      .blue  { fill:#6cb8ff; }
+      .lbl   { font-family:"Yu Gothic UI","Hiragino Kaku Gothic ProN",sans-serif; font-size:9px; fill:#93a1bb; }
+    </style>
+  </defs>
+
+  <!-- 1. 社長室スケジュールボード（カレンダー風） -->
+  <g id="equip-calendar-board" transform="translate(0,10)">
+    <rect class="frame" x="4" y="4" width="112" height="82" rx="8"/>
+    <!-- リング（綴じ金具） -->
+    <rect class="mut" x="30" y="0" width="5" height="12" rx="2.5"/>
+    <rect class="mut" x="85" y="0" width="5" height="12" rx="2.5"/>
+    <!-- 見出し帯 -->
+    <rect class="acc" x="4" y="4" width="112" height="16" rx="8"/>
+    <rect class="acc" x="4" y="12" width="112" height="8"/>
+    <!-- 日付マス（3行×5列） -->
+    <g>
+      <rect class="ink" x="14" y="30" width="10" height="8" rx="1" opacity=".35"/>
+      <rect class="ink" x="30" y="30" width="10" height="8" rx="1" opacity=".35"/>
+      <rect class="blue" x="46" y="30" width="10" height="8" rx="1"/>
+      <rect class="ink" x="62" y="30" width="10" height="8" rx="1" opacity=".35"/>
+      <rect class="ink" x="78" y="30" width="10" height="8" rx="1" opacity=".35"/>
+      <rect class="ink" x="14" y="44" width="10" height="8" rx="1" opacity=".35"/>
+      <rect class="ink" x="30" y="44" width="10" height="8" rx="1" opacity=".35"/>
+      <rect class="ink" x="46" y="44" width="10" height="8" rx="1" opacity=".35"/>
+      <rect class="acc" x="62" y="44" width="10" height="8" rx="1"/>
+      <rect class="ink" x="78" y="44" width="10" height="8" rx="1" opacity=".35"/>
+      <rect class="ink" x="14" y="58" width="10" height="8" rx="1" opacity=".35"/>
+      <rect class="ink" x="30" y="58" width="10" height="8" rx="1" opacity=".35"/>
+      <rect class="ink" x="46" y="58" width="10" height="8" rx="1" opacity=".35"/>
+      <rect class="ink" x="62" y="58" width="10" height="8" rx="1" opacity=".35"/>
+      <rect class="ink" x="78" y="58" width="10" height="8" rx="1" opacity=".35"/>
+    </g>
+  </g>
+  <!-- 状態：接続済み（右上） -->
+  <g id="status-connected-calendar" transform="translate(0,10)">
+    <circle class="ok" cx="108" cy="4" r="6"/>
+    <path d="M105 4 l2 2 l4 -4" fill="none" stroke="#0b0e14" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- 2. デザイン機材（ペンタブレット＋ペン） -->
+  <g id="equip-canva-desk" transform="translate(140,10)">
+    <rect class="frame" x="4" y="4" width="112" height="82" rx="8"/>
+    <!-- タブレット本体 -->
+    <rect class="mut" x="16" y="22" width="72" height="50" rx="6"/>
+    <rect class="frame" x="22" y="28" width="60" height="38" rx="3"/>
+    <!-- 描きかけの図形（丸・四角・線） -->
+    <circle class="acc" cx="40" cy="44" r="9"/>
+    <rect class="blue" x="54" y="36" width="16" height="16" rx="2"/>
+    <path d="M30 60 Q48 50 74 60" fill="none" stroke="#3ddc84" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- ペン -->
+    <g transform="rotate(-35 96 40)">
+      <rect class="acc" x="88" y="14" width="8" height="46" rx="3"/>
+      <polygon class="ink" points="88,60 96,60 92,68"/>
+    </g>
+  </g>
+  <!-- 状態：接続済み（右上） -->
+  <g id="status-connected-canva" transform="translate(140,10)">
+    <circle class="ok" cx="108" cy="4" r="6"/>
+    <path d="M105 4 l2 2 l4 -4" fill="none" stroke="#0b0e14" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- 3. 調査部分析ツール（棒グラフ＋拡大鏡） -->
+  <g id="equip-vidiq-analytics" transform="translate(280,10)">
+    <rect class="frame" x="4" y="4" width="112" height="82" rx="8"/>
+    <!-- 軸 -->
+    <path d="M18 70 H84" stroke="#93a1bb" stroke-width="2" stroke-linecap="round"/>
+    <path d="M18 70 V28" stroke="#93a1bb" stroke-width="2" stroke-linecap="round"/>
+    <!-- 棒 -->
+    <rect class="mut" x="24" y="52" width="9" height="18" rx="1.5"/>
+    <rect class="mut" x="37" y="44" width="9" height="26" rx="1.5"/>
+    <rect class="blue" x="50" y="36" width="9" height="34" rx="1.5"/>
+    <rect class="acc" x="63" y="30" width="9" height="40" rx="1.5"/>
+    <!-- 拡大鏡 -->
+    <circle cx="90" cy="34" r="11" fill="none" stroke="#e8edf7" stroke-width="3"/>
+    <circle cx="90" cy="34" r="6" fill="#6cb8ff" opacity=".25"/>
+    <path d="M98 42 L106 50" stroke="#e8edf7" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <!-- 状態：接続済み（右上） -->
+  <g id="status-connected-vidiq" transform="translate(280,10)">
+    <circle class="ok" cx="108" cy="4" r="6"/>
+    <path d="M105 4 l2 2 l4 -4" fill="none" stroke="#0b0e14" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,17 @@
+﻿claude.exe : Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdi
+n explicitly: < /dev/null to skip, or wait longer.
+発生場所 C:\Users\hazam\ai-workspace\work\run-claude-t010.ps1:4 文字:1
++ & 'C:\Users\hazam\.local\bin\claude.exe' -p $prompt --permission-mode ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: no std...or wait longer.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+I added the 髢狗匱驛ｨ proposal to `proposals` under T010 in `tasks\tasks.json` (agent=claude, at=2026-12-12 19:08). It covers all five points you asked for (竭窶凪側). Nothing else changed: no other tasks or proposals, and phase is still `proposal`.
+
+**Summary:** On each department's desk card, a small SVG "CRT縺上ｓ" (a monitor-headed character) works, with a different prop per department. Its movement changes with five states (idle, working, done, needs review, stopped). It's built with CSS @keyframes and `data-state`, and the 5-second refresh would be changed so it no longer redraws the cards, which also fixes the stuttering. It also covers reduced motion, phone display, and verification steps using DevTools emulation and a real phone.
+
+- **Technical points I flagged:**
+  - **Animations would restart every 5 seconds.** The current dashboard rebuilds the cards with `innerHTML` on each refresh, so I proposed updating only what changed, and made that required.
+  - **Status is free text.** `status` is a free-form string, so it needs a mapping function to the five states, and a `status_code` field added later would make that reliable.
+- **Unchecked:** Commands to run Python, PowerShell and git were blocked by permissions, so no parser ran on the JSON. I wrote it with the Edit tool and checked by search that every task's structure is intact. Viewing the file through the dashboard would confirm it parses.
+- **Leftover files:** The draft (`work\claude\t010-proposal.txt`) and an unused helper script (`work\claude\add_t010_proposal.py`) are still there. Per the deletion ban, I left them in place; they can be moved to `archive/` if you want.

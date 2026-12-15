@@ -1,0 +1,18 @@
+﻿{"args":"-c:v libx264 -preset veryfast -crf 23","encoder":"libx264 (CPU)","wall_sec":5.11,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v libx264 -preset medium -crf 23","encoder":"libx264 (CPU)","wall_sec":9.42,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v libx265 -preset fast -crf 26","encoder":"libx265 (CPU)","wall_sec":22.05,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v h264_qsv -preset medium -global_quality 23","encoder":"h264_qsv (iGPU)","wall_sec":4.8,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v hevc_qsv -preset medium -global_quality 25","encoder":"hevc_qsv (iGPU)","wall_sec":11.93,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v copy","encoder":"stream copy","wall_sec":0.11,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v libx264 -preset veryfast -crf 23","encoder":"libx264 (CPU)","wall_sec":5.61,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v libx264 -preset medium -crf 23","encoder":"libx264 (CPU)","wall_sec":10.52,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v libx265 -preset fast -crf 26","encoder":"libx265 (CPU)","wall_sec":22.22,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v h264_qsv -preset medium -global_quality 23","encoder":"h264_qsv (iGPU)","wall_sec":4.73,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v hevc_qsv -preset medium -global_quality 25","encoder":"hevc_qsv (iGPU)","wall_sec":11.86,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v copy","encoder":"stream copy","wall_sec":0.12,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v libx264 -preset veryfast -crf 23","encoder":"libx264 (CPU)","wall_sec":5.2,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v libx264 -preset medium -crf 23","encoder":"libx264 (CPU)","wall_sec":9.38,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v libx265 -preset fast -crf 26","encoder":"libx265 (CPU)","wall_sec":21.22,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v h264_qsv -preset medium -global_quality 23","encoder":"h264_qsv (iGPU)","wall_sec":4.72,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v hevc_qsv -preset medium -global_quality 25","encoder":"hevc_qsv (iGPU)","wall_sec":11.88,"ok":true,"kind":"ffmpeg"}
+{"args":"-c:v copy","encoder":"stream copy","wall_sec":0.11,"ok":true,"kind":"ffmpeg"}

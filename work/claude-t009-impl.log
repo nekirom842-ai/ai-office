@@ -1,0 +1,9 @@
+﻿claude.exe : Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdi
+n explicitly: < /dev/null to skip, or wait longer.
+発生場所 C:\Users\hazam\ai-workspace\work\run-claude.ps1:4 文字:1
++ & 'C:\Users\hazam\.local\bin\claude.exe' -p $prompt --permission-mode ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Warning: no std...or wait longer.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+`dashboard/index.html` 縺ｮ繧ｿ繝夜・ｒ縲梧欠遉ｺ繧貞・縺呻ｽ懊が繝輔ぅ繧ｹ・懈･ｭ蜍吩ｸ隕ｧ・廣I騾｣謳ｺAPI縲阪↓螟峨∴縲・幕縺・◆逶ｴ蠕後↓謖・､ｺ繧ｿ繝悶′蜃ｺ繧九ｈ縺・↓縺励∪縺励◆縲ゅ≠繧上○縺ｦ繧ｹ繝槭・蟷・ｼ・00px莉･荳具ｼ峨〒縺ｯ繝倥ャ繝繝ｼ縺ｨ繧ｿ繝悶ｒ蟆上＆縺上＠縲ゝ009 縺ｮ reports 縺ｫ蝣ｱ蜻翫ｒ1莉ｶ霑ｽ蜉縺励∪縺励◆・・hase 縺ｯ螟峨∴縺ｦ縺・∪縺帙ｓ・峨・遒ｺ隱阪・ HTML 縺ｮ讒矩繧堤岼縺ｧ隕九◆縺縺代〒縲√ヶ繝ｩ繧ｦ繧ｶ縺ｧ縺ｮ陦ｨ遉ｺ遒ｺ隱阪→ tasks.json 縺ｮ譖ｸ蠑上メ繧ｧ繝・け・医さ繝槭Φ繝峨′險ｱ蜿ｯ縺輔ｌ縺夲ｼ峨・縺ｧ縺阪※縺・∪縺帙ｓ縲ゅせ繝槭・螳滓ｩ溘〒縺ｮ隕九∴譁ｹ縺ｨ縺ゅｏ縺帙※縲∬ｪｿ譟ｻ驛ｨ縺ｮ讀懆ｨｼ縺ｧ遒ｺ隱阪ｒ縺企｡倥＞縺励∪縺吶・

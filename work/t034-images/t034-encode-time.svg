@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="'Yu Gothic UI','Yu Gothic','Meiryo','Noto Sans JP',sans-serif">
+  <rect width="1280" height="720" fill="#ffffff"/>
+  <text x="40" y="58" font-size="34" font-weight="bold" fill="#191919">30秒の1080p動画の書き出し時間（短いほど速い）</text>
+  <text x="40" y="94" font-size="19" fill="#666666">i7-6700・外付けGPUなし／同じ素材を3回ずつ実行した結果の範囲</text>
+
+  <!-- 凡例 -->
+  <g font-size="17" fill="#191919">
+    <rect x="40" y="116" width="20" height="16" rx="3" fill="#257de0"/>
+    <text x="68" y="130">CPUだけで処理</text>
+    <rect x="210" y="116" width="20" height="16" rx="3" fill="#f47230"/>
+    <text x="238" y="130">CPU内蔵GPU（Intel QSV）</text>
+    <rect x="470" y="116" width="10" height="16" fill="#257de0"/><rect x="480" y="116" width="14" height="16" rx="3" fill="#9dc8f7"/>
+    <text x="502" y="130">濃い部分＝3回中の最速、薄い部分＝最遅までの幅</text>
+  </g>
+
+  <!-- グリッド・軸（0〜24秒、x=340 起点、1秒=26.667px） -->
+  <g stroke="#e3e3e3" stroke-width="1">
+    <line x1="473.3" y1="160" x2="473.3" y2="540"/>
+    <line x1="606.7" y1="160" x2="606.7" y2="540"/>
+    <line x1="740" y1="160" x2="740" y2="540"/>
+    <line x1="873.3" y1="160" x2="873.3" y2="540"/>
+    <line x1="1006.7" y1="160" x2="1006.7" y2="540"/>
+  </g>
+  <line x1="340" y1="160" x2="340" y2="540" stroke="#999999" stroke-width="1.5"/>
+  <g font-size="16" fill="#666666" text-anchor="middle">
+    <text x="340" y="564">0</text>
+    <text x="473.3" y="564">5</text>
+    <text x="606.7" y="564">10</text>
+    <text x="740" y="564">15</text>
+    <text x="873.3" y="564">20</text>
+    <text x="1006.7" y="564">25秒</text>
+  </g>
+
+  <!-- 行ラベル -->
+  <g text-anchor="end">
+    <text x="320" y="190" font-size="21" font-weight="bold" fill="#191919">h264_qsv</text>
+    <text x="320" y="213" font-size="15" fill="#666666">内蔵GPU・H.264</text>
+    <text x="320" y="266" font-size="21" font-weight="bold" fill="#191919">libx264 veryfast</text>
+    <text x="320" y="289" font-size="15" fill="#666666">CPU・H.264</text>
+    <text x="320" y="342" font-size="21" font-weight="bold" fill="#191919">libx264 medium</text>
+    <text x="320" y="365" font-size="15" fill="#666666">CPU・H.264</text>
+    <text x="320" y="418" font-size="21" font-weight="bold" fill="#191919">hevc_qsv</text>
+    <text x="320" y="441" font-size="15" fill="#666666">内蔵GPU・H.265</text>
+    <text x="320" y="494" font-size="21" font-weight="bold" fill="#191919">libx265 fast</text>
+    <text x="320" y="517" font-size="15" fill="#666666">CPU・H.265</text>
+  </g>
+
+  <!-- 棒：薄色=0〜最遅、濃色=0〜最速 -->
+  <!-- h264_qsv 4.7〜4.8 -->
+  <rect x="340" y="180" width="128.0" height="36" rx="4" fill="#f9b48f"/>
+  <rect x="340" y="180" width="125.3" height="36" rx="4" fill="#f47230"/>
+  <!-- libx264 veryfast 5.1〜5.6 -->
+  <rect x="340" y="256" width="149.3" height="36" rx="4" fill="#9dc8f7"/>
+  <rect x="340" y="256" width="136.0" height="36" rx="4" fill="#257de0"/>
+  <!-- libx264 medium 9.4〜10.5 -->
+  <rect x="340" y="332" width="280.0" height="36" rx="4" fill="#9dc8f7"/>
+  <rect x="340" y="332" width="250.7" height="36" rx="4" fill="#257de0"/>
+  <!-- hevc_qsv 11.9（3回とも同値） -->
+  <rect x="340" y="408" width="317.3" height="36" rx="4" fill="#f47230"/>
+  <!-- libx265 fast 21.2〜22.2 -->
+  <rect x="340" y="484" width="592.0" height="36" rx="4" fill="#9dc8f7"/>
+  <rect x="340" y="484" width="565.3" height="36" rx="4" fill="#257de0"/>
+
+  <!-- 値ラベル -->
+  <g fill="#191919">
+    <text x="482" y="197" font-size="20" font-weight="bold">4.7〜4.8秒</text>
+    <text x="482" y="217" font-size="15" fill="#666666">約6.3倍速</text>
+    <text x="503" y="273" font-size="20" font-weight="bold">5.1〜5.6秒</text>
+    <text x="503" y="293" font-size="15" fill="#666666">約5.4〜5.9倍速</text>
+    <text x="634" y="349" font-size="20" font-weight="bold">9.4〜10.5秒</text>
+    <text x="634" y="369" font-size="15" fill="#666666">約2.9〜3.2倍速</text>
+    <text x="671" y="425" font-size="20" font-weight="bold">11.9秒</text>
+    <text x="671" y="445" font-size="15" fill="#666666">約2.5倍速</text>
+    <text x="946" y="501" font-size="20" font-weight="bold">21.2〜22.2秒</text>
+    <text x="946" y="521" font-size="15" fill="#666666">約1.4倍速</text>
+  </g>
+
+  <!-- 注記 -->
+  <g font-size="16" fill="#444444">
+    <text x="40" y="610">※ 再エンコードなし（ストリームコピー）は約0.1秒。書き出し直しではなくコピーのため、グラフには入れていません。</text>
+    <text x="40" y="640">※ 倍速＝30秒の素材を何倍の速さで書き出せたか。音声はそのままコピー。画質は比較していません。</text>
+    <text x="40" y="670">条件：2026年12月13日に3回実行／Core i7-6700・メモリ16GB／ffmpegで自動生成した30秒・1080p・30fpsのテスト映像</text>
+    <text x="40" y="698">（実際に撮影した動画では速度が変わる可能性があります）</text>
+  </g>
+</svg>

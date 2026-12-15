@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>T049 ねきロボ GAMING MOOD</title>
+<style>
+html,body{margin:0;height:100%;background:#fff;overflow:hidden;-webkit-tap-highlight-color:transparent}
+body{display:flex;align-items:center;justify-content:center;cursor:pointer}
+/* 1206x1608 の素材座標系。全レイヤーを同じ箱に重ねる（3枚は実測でズレ0px） */
+#stage{position:relative;width:min(100vw,calc(100vh*1206/1608));aspect-ratio:1206/1608}
+#fig{position:absolute;inset:0;transform-origin:50% 100%}
+.pose{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+#idle{opacity:1}
+#head{position:absolute;left:calc(100%*__HX__/1206);top:calc(100%*__HY__/1608);
+  width:calc(100%*__HW__/1206);height:calc(100%*__HH__/1608);
+  transform-origin:calc(100% * (__PX__ - __HX__) / __HW__) calc(100% * (__PY__ - __HY__) / __HH__)}
+#head img{position:absolute;inset:0;width:100%;height:100%}
+/* 画面＝素材の黒いガラス部分そのものの形で切り抜く */
+#scr{position:absolute;left:calc(100% * (__SX__ - __HX__) / __HW__);top:calc(100% * (__SY__ - __HY__) / __HH__);
+  width:calc(100%*__SW__/__HW__);height:calc(100%*__SH__/__HH__);
+  -webkit-mask:url(__MASK__) 0 0/100% 100% no-repeat;mask:url(__MASK__) 0 0/100% 100% no-repeat}
+#scr canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+#glass{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 60% at 50% 50%,transparent 60%,rgba(0,0,0,.55) 100%),
+  linear-gradient(155deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 35%),
+  repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+#hint{position:fixed;bottom:8px;left:0;right:0;text-align:center;font:12px sans-serif;color:#999}
+</style></head>
+<body>
+<div id="stage"><div id="fig">
+  <img class="pose" id="idle" src="__IDLE__" alt="">
+  <img class="pose" id="pocket" src="__POCKET__" alt="">
+  <img class="pose" id="hold" src="__HOLD__" alt="">
+  <div id="head"><img src="__HEAD__" alt="">
+    <div id="scr"><canvas id="cv" width="144" height="110"></canvas><div id="glass"></div></div>
+  </div>
+</div></div>
+<div id="hint">タップで最初から</div>
+<script>
+// タイムライン（秒）
+const T={pocketIn:1.2,pocketDur:0.3,holdIn:2.7,holdDur:0.3,noise:3.7,boot:4.2,noise2:6.4,game:6.7};
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d'),CW=cv.width,CH=cv.height;
+const Y='#ffd21f';
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const ease=v=>v<.5?2*v*v:1-Math.pow(-2*v+2,2)/2;
+let t0=performance.now(),frozen=null;
+const m=location.hash.match(/t=([\d.]+)/); if(m) frozen=parseFloat(m[1]);
+document.body.addEventListener('click',()=>{if(frozen===null)t0=performance.now();});
+
+// ---- 画面の描画 ----
+function px(x,y,w,h,c){cx.fillStyle=c;cx.fillRect(x|0,y|0,w|0,h|0);}
+function smiley(t){
+  px(0,0,CW,CH,'#000');
+  const s=5,ox=CW/2-6.5*s,oy=CH/2-6.5*s;
+  const F=["....XXXXX....","..XXXXXXXXX..",".XXXXXXXXXXX.",".XXX.XXX.XXX.","XXXX.XXX.XXXX","XXXXXXXXXXXXX","XXXXXXXXXXXXX","XX.XXXXXXX.XX",".XX.XXXXX.XX.",".XXX.....XXX.","..XXXXXXXXX..","....XXXXX....","............."];
+  const blink=(t%3.2)>3.05;
+  F.forEach((r,j)=>[...r].forEach((c,i)=>{let on=c==='X';if(blink&&(j===3||j===4)&&(i===4||i===8))on=true;if(on)px(ox+i*s,oy+j*s,s,s,Y);}));
+}
+function noise(t){
+  const im=cx.createImageData(CW,CH),d=im.data;let seed=(t*1000|0)*9301;
+  for(let i=0;i<d.length;i+=4){seed=(seed*1103515245+12345)&0x7fffffff;const v=(seed>>16)&255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255;}
+  cx.putImageData(im,0,0);
+  px(0,(t*300)%CH,CW,6,'rgba(255,255,255,.35)');
+}
+function boot(t){
+  const u=t-T.boot;px(0,0,CW,CH,'#000');
+  cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle=Y;
+  cx.font='bold 17px monospace';
+  const s1='GAMING MOOD',n=Math.min(s1.length,Math.floor(u*14));
+  cx.fillText(s1.slice(0,n),CW/2,CH/2-12);
+  if(u>0.9){cx.font='11px monospace';cx.fillText('-SYSTEM BOOT-',CW/2,CH/2+10);}
+  if(u>1.2){const w=Math.min(1,(u-1.2)/0.9);px(CW/2-40,CH/2+26,80,6,'#3a2f00');px(CW/2-40,CH/2+26,80*w,6,Y);}
+  if((u*3|0)%2===0&&u<0.9)px(CW/2+n*5.2-28,CH/2-20,6,14,Y);
+}
+// 簡単な横スクロール・ゲーム（ジャンプして障害物をよける）
+function game(t){
+  const u=t-T.game;px(0,0,CW,CH,'#0b1640');
+  for(let i=0;i<14;i++){const sx=((i*37-u*8)%CW+CW)%CW;px(sx,(i*23)%50+4,1,1,'#fff');}
+  const hx=((-u*20)%60+60)%60;
+  for(let i=-1;i<4;i++){px(hx+i*60,70,40,14,'#1d3a7a');px(hx+i*60+10,62,20,8,'#1d3a7a');}
+  px(0,86,CW,CH-86,'#2b8a3e');const gx=((-u*60)%12+12)%12;for(let i=-1;i<14;i++)px(gx+i*12,86,6,3,'#51cf66');
+  const P=1.6,ph=u%P,ox=CW-((ph/P)*(CW+30))+10; // 障害物
+  px(ox,74,10,12,'#e03131');px(ox+2,72,6,2,'#ff8787');
+  const jx=34,dist=ox-jx;let jy=0;if(dist<26&&dist>-14){const k=(26-dist)/40;jy=Math.sin(k*Math.PI)*26;}
+  const by=86-14-jy,leg=((u*10|0)%2);
+  px(jx,by,10,10,Y);px(jx+6,by+2,2,2,'#000');px(jx+(leg?1:5),by+10,3,4,Y);px(jx+(leg?6:2),by+10,3,4,Y);
+  const coinX=((CW-((u*60)%(CW+40)))+20);px(coinX,46+Math.sin(u*6)*2,5,5,'#fcc419');
+  cx.fillStyle='#fff';cx.font='bold 9px monospace';cx.textAlign='left';cx.textBaseline='top';
+  cx.fillText('SCORE '+String(Math.floor(u*130)).padStart(5,'0'),4,4);cx.textAlign='right';cx.fillText('1UP',CW-4,4);
+}
+
+function frame(now){
+  const t=frozen!==null?frozen:(now-t0)/1000;
+  const p1=clamp((t-T.pocketIn)/T.pocketDur,0,1),p2=clamp((t-T.holdIn)/T.holdDur,0,1);
+  $('pocket').style.opacity=p1;$('hold').style.opacity=p2;
+  // 体：待機中は呼吸、ゲーム中はリズムよく揺れる
+  let rot=0,ty=0,sy=1+Math.sin(t*2*Math.PI/2.4)*0.006;
+  if(t>T.game){const g=t-T.game,a=clamp(g/0.6,0,1);rot=Math.sin(g*2*Math.PI/1.1)*1.1*a;ty=Math.abs(Math.sin(g*2*Math.PI/0.55))*-0.5*a;}
+  $('fig').style.transform=`translateY(${ty}%) rotate(${rot}deg) scaleY(${sy})`;
+  // 首かしげ：待機で傾けて、ポケット移行で戻す
+  let tilt=0;
+  if(t<T.pocketIn+0.5){const k=ease(clamp(t/0.8,0,1))*(1-ease(clamp((t-T.pocketIn)/0.5,0,1)));tilt=-3*k;}
+  if(t>T.game)tilt=Math.sin((t-T.game)*2*Math.PI/2.2)*1.2*clamp((t-T.game)/0.6,0,1);
+  $('head').style.transform=`rotate(${tilt}deg)`;
+  // 画面
+  if(t<T.noise)smiley(t);else if(t<T.boot)noise(t);else if(t<T.noise2)boot(t);else if(t<T.game)noise(t);else game(t);
+  if(frozen===null)requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.seek=(s)=>{frozen=s;frame(0);};
+</script>
+</body></html>

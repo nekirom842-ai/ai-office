@@ -1,0 +1,8 @@
+【結論】自分の配信.mp4はまだPCに未着（inbox-videoはREADMEのみ）。文字起こし未着手・レンダリングなし。受入準備はOK。faster-whisperは今回も未確認（Python実行が権限で停止。記録上は過去3回とも失敗、修正成功の記録なし）。
+・宛先: C:\Users\hazam\ai-workspace\inbox-video\（ファイル名そのまま）
+・空き: C約178GB（3.7GB＋作業分に十分）。ffmpeg 9.1起動OK
+・転送(ふわ): 分割不要。このPCのブラウザでDriveからDL→完了後inbox-videoへ移動。目安 100Mbpsで約5分/30Mbpsで約17分（計算値）。サイズ一致を確認
+・DLL確認(森田さん/ふわ): powershell -NoProfile -ExecutionPolicy Bypass -File scripts\bench-t021.ps1 -SkipFfmpeg -SkipOllama -WhisperModels small → work\claude\t021-bench\results.md末尾
+・次: ふわ転送→クララ scan で文字起こし(work\video\自分の配信\)→ジェーン候補出し→森田さん承認→クララ build --run→チャップ検証
+・目安箱: 【権限】video_pipeline scan と bench_whisper を許可リストへ／【指示】「成功済みのはず」には記録の場所を添えて
+詳細: work\claude\t044-claude.md

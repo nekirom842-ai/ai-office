@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <style>text{font-family:"Yu Gothic","Meiryo","Hiragino Sans",sans-serif;font-weight:bold}</style>
+  <rect width="1280" height="720" fill="#F4F1FF"/>
+  <rect x="0" y="0" width="1280" height="130" fill="#6C5CE7"/>
+  <text x="70" y="88" font-size="52" fill="#fff">① ねきログAI（仮）ってなに？</text>
+  <!-- two boxes: separate frames -->
+  <rect x="110" y="200" width="460" height="380" rx="28" fill="#fff" stroke="#B9B2F0" stroke-width="4"/>
+  <text x="340" y="290" font-size="40" fill="#555" text-anchor="middle">ねきろむの記事</text>
+  <circle cx="340" cy="420" r="80" fill="#FFE8CC"/>
+  <circle cx="312" cy="405" r="10" fill="#333"/><circle cx="368" cy="405" r="10" fill="#333"/>
+  <path d="M310 445 Q340 470 370 445" stroke="#333" stroke-width="6" fill="none"/>
+  <text x="340" y="550" font-size="28" fill="#888" text-anchor="middle">本人の体験・言葉</text>
+
+  <rect x="710" y="200" width="460" height="380" rx="28" fill="#fff" stroke="#6C5CE7" stroke-width="6"/>
+  <text x="940" y="290" font-size="40" fill="#6C5CE7" text-anchor="middle">ねきログAI（仮）</text>
+  <rect x="860" y="340" width="160" height="150" rx="24" fill="#E3DEFF"/>
+  <line x1="940" y1="340" x2="940" y2="310" stroke="#6C5CE7" stroke-width="6"/><circle cx="940" cy="304" r="10" fill="#6C5CE7"/>
+  <rect x="890" y="385" width="30" height="30" rx="6" fill="#6C5CE7"/><rect x="960" y="385" width="30" height="30" rx="6" fill="#6C5CE7"/>
+  <rect x="900" y="445" width="80" height="12" rx="6" fill="#6C5CE7"/>
+  <text x="940" y="550" font-size="28" fill="#888" text-anchor="middle">AIが書く記事</text>
+
+  <text x="640" y="410" font-size="44" fill="#E64980" text-anchor="middle">別枠</text>
+  <line x1="640" y1="200" x2="640" y2="360" stroke="#E64980" stroke-width="5" stroke-dasharray="14 10"/>
+  <line x1="640" y1="430" x2="640" y2="580" stroke="#E64980" stroke-width="5" stroke-dasharray="14 10"/>
+  <text x="640" y="655" font-size="30" fill="#444" text-anchor="middle">名前の「（仮）」＝まだ正式名称じゃない、という意味です</text>
+  <text x="1250" y="705" font-size="18" fill="#999" text-anchor="end" font-weight="normal">生成画像（SVG）／作成：クララ（Claude Code）</text>
+</svg>
